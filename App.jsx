@@ -10,8 +10,16 @@ export default function App() {
   return (
     <NavigationContainer>
       <Stack.Navigator>
-        <Stack.Screen name="ImagePicker" component={ImagePickerScreen} />
-        <Stack.Screen name="GalleryScreen" component={GalleryScreen} />
+      <Stack.Screen 
+          name="ImagePicker" 
+          component={ImagePickerScreen} 
+          options={{ title: 'Select Images' }}
+        />
+        <Stack.Screen 
+          name="GalleryScreen" 
+          component={GalleryScreen} 
+          options={{ title: 'Gallery' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
