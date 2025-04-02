@@ -43,4 +43,4 @@ const ImagePickerScreen = ({ navigation, route }) => {
   );
 };
 
-export default ImagePickerScreen;
+export default ImagePickerScreen
