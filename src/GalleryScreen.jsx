@@ -46,62 +46,27 @@ const GalleryScreen = ({ route, navigation }) => {
   };
 
   const handleUpload = async () => {
-    console.log('Current images:', images.map(img => ({
-      uri: img.uri,
-      hasBase64: !!img.base64,
-      base64Length: img.base64?.length,
-      type: img.type
-    })));
-
-    if (!images || images.length === 0) {
-      Alert.alert('Error', 'Please select images first');
-      return;
-    }
-
+    if (images.length === 0) return;
+  
     setIsLoading(true);
     try {
-      // Filter out images without base64 data (like existing ones from navigation)
-      const uploadableImages = images.map(img => {
-        if (!img.base64) {
-          console.warn('Image missing base64:', img.uri);
-          return null;
-        }
-
-        let base64Data = img.base64;
-        if (base64Data.includes(',')) {
-          base64Data = base64Data.split(',')[1];
-        }
-  
-        // Add padding if needed (length must be multiple of 4)
-        const padLength = (4 - (base64Data.length % 4)) % 4;
-        base64Data += '='.repeat(padLength);
-  
-        return {
-          uri: img.uri,
-          base64: base64Data,
-          type: img.type || 'image/jpeg'
-        };
-      }).filter(Boolean); // Remove null values
+      // Only include images with base64 data
+      const uploadableImages = images.filter(img => img.base64);
       
-      if (uploadableImages.length === 0) {
-        throw new Error('No images with valid base64 data');
-      }
+      const response = await axios.post('http://192.168.1.205:5000/upload', {
+        images: uploadableImages.map(img => `data:${img.type};base64,${img.base64}`)
+      });
   
-      console.log('Uploading:', uploadableImages.length, 'images');
-    
-
-      const response = await axios.post('http://192.168.2.208:5000/upload', {
-        images: uploadableImages.map(img => `data:${img.type};base64,${img.base64}`) }, {
-          timeout: 30000 // 30 second timeout
-        });
-
+      // Handle response
+      console.log('Server response:', response.data);
+      
       navigation.navigate('ResultsScreen', {
         originalImages: images,
         results: response.data.results
       });
     } catch (error) {
-      console.error('Upload error:', error);
-      Alert.alert('Upload Failed', error.message || 'Failed to upload images');
+      console.error('Upload failed:', error);
+      Alert.alert('Upload Error', error.response?.data?.error || error.message);
     } finally {
       setIsLoading(false);
     }

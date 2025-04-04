@@ -23,24 +23,11 @@ print(f"Model loaded on {model.device} device")
 def process_image(image_data):
     try:
         # Extract base64 data (handle different formats)
-        if isinstance(image_data, dict):
-            # If receiving JSON object with separate fields
-            image_data = image_data.get('base64', '')
-
-        if ',' in image_data:
-            header, data = image_data.split(',', 1)
-        else:
-            data = image_data
+        data = image_data.split(',', 1)[-1] if ',' in image_data else image_data
         
-        if len(data) % 4 != 0:
-            # Pad with '=' if needed
-            padding = 4 - len(data) % 4
-            data += '=' * padding
-        try:
-            image_bytes = base64.b64decode(data)
-            image = Image.open(io.BytesIO(image_bytes))
-        except Exception as e:
-            raise ValueError(f"Invalid image data: {str(e)}")
+        # Decode base64
+        image_bytes = base64.b64decode(data)
+        image = Image.open(io.BytesIO(image_bytes))
         
         # Convert to OpenCV format
         image_np = np.array(image)[..., :3]  # Remove alpha channel if exists
