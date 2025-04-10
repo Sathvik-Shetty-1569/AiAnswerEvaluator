@@ -21,6 +21,13 @@ model = YOLO("./BackendServer/best.pt")
 model.to("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Model loaded on {model.device} device")
 
+# Custom label mapping (your own class names)
+custom_label_map = {
+    0: "Question",
+    1: "Answer",
+    2: "Pair"
+}
+
 def generate_label_colors(labels):
     random.seed(42)  # for consistent color assignment
     colors = {}
@@ -28,7 +35,7 @@ def generate_label_colors(labels):
         colors[label] = tuple(random.randint(0, 255) for _ in range(3))
     return colors
 
-label_colors = generate_label_colors(model.names.values())
+label_colors = generate_label_colors(custom_label_map.values())
 
 def process_image(image_data):
     try:
@@ -49,8 +56,17 @@ def process_image(image_data):
         detections = []
         for result in results:
             for box in result.boxes:
+                class_id = int(box.cls.item())
+                label = custom_label_map.get(class_id, str(class_id))  # fallback to ID if not found
+
+                
+                if label == "Pair":
+                    continue
+
+                display_label = custom_label_map.get(label, label)
+
+
                 x1, y1, x2, y2 = map(int, box.xyxy[0])
-                label = model.names[int(box.cls.item())]
                 confidence = float(box.conf.item())
                 box_color = label_colors[label]
                 label_bg_color = tuple((c + 80) % 256 for c in box_color)  # Slightly different for label background
@@ -67,9 +83,9 @@ def process_image(image_data):
 
 
                 detections.append({
-                    "label": model.names[int(box.cls.item())],
-                    "confidence": float(box.conf.item()),
-                    "bbox": box.xyxy[0].tolist()
+                    "label":label,
+                    "confidence": confidence,
+                    "bbox":  [x1, y1, x2, y2]
                 })
 
         # Return original image again as base64

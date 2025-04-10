@@ -22,8 +22,7 @@ const ResultsScreen = ({ route }) => {
                   resizeMode="contain"
                 />
               )}
-              {/* Display detection info overlay */}
-              {item.detections && item.detections.length > 0 && (
+              {/* {item.detections && item.detections.length > 0 && (
                 <View style={styles.detectionInfo}>
                   <Text style={styles.infoText}>
                     Detections: {item.detections.length}
@@ -34,7 +33,7 @@ const ResultsScreen = ({ route }) => {
                     </Text>
                   ))}
                 </View>
-              )}
+              )} */}
             </View>
           )}
           keyExtractor={(item, index) => index.toString()}
@@ -58,19 +57,19 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  detectionInfo: {
-    position: 'absolute',
-    bottom: 60,
-    left: 20,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    padding: 10,
-    borderRadius: 10,
-  },
-  infoText: {
-    color: 'white',
-    fontSize: 16,
-    marginVertical: 2,
-  },
+  // detectionInfo: {
+  //   position: 'absolute',
+  //   bottom: 60,
+  //   left: 20,
+  //   backgroundColor: 'rgba(0,0,0,0.7)',
+  //   padding: 10,
+  //   borderRadius: 10,
+  // },
+  // infoText: {
+  //   color: 'white',
+  //   fontSize: 16,
+  //   marginVertical: 2,
+  // },
   noResults: {
     flex: 1,
     justifyContent: 'center',
