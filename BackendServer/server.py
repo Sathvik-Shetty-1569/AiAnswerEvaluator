@@ -8,6 +8,7 @@ import numpy as np
 import cv2
 from ultralytics import YOLO
 import torch
+import random
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS
@@ -19,6 +20,15 @@ use_reloader = False
 model = YOLO("./BackendServer/best.pt")
 model.to("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Model loaded on {model.device} device")
+
+def generate_label_colors(labels):
+    random.seed(42)  # for consistent color assignment
+    colors = {}
+    for label in labels:
+        colors[label] = tuple(random.randint(0, 255) for _ in range(3))
+    return colors
+
+label_colors = generate_label_colors(model.names.values())
 
 def process_image(image_data):
     try:
@@ -39,6 +49,23 @@ def process_image(image_data):
         detections = []
         for result in results:
             for box in result.boxes:
+                x1, y1, x2, y2 = map(int, box.xyxy[0])
+                label = model.names[int(box.cls.item())]
+                confidence = float(box.conf.item())
+                box_color = label_colors[label]
+                label_bg_color = tuple((c + 80) % 256 for c in box_color)  # Slightly different for label background
+
+                # 🟩 Draw rectangle
+                cv2.rectangle(image_cv, (x1, y1), (x2, y2), box_color, 2)
+
+                # 🏷️ Draw label text
+                text = f"{label} {confidence:.2f}"
+                (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+                cv2.rectangle(image_cv, (x1, y1 - th - 4), (x1 + tw, y1), label_bg_color, -1)
+                cv2.putText(image_cv, text, (x1, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX,
+                0.5, (255, 255, 255), 1)
+
+
                 detections.append({
                     "label": model.names[int(box.cls.item())],
                     "confidence": float(box.conf.item()),
