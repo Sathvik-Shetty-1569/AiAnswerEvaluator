@@ -22,39 +22,44 @@ print(f"Model loaded on {model.device} device")
 
 def process_image(image_data):
     try:
-        # Extract base64 data (handle different formats)
+        # Extract base64 data
         data = image_data.split(',', 1)[-1] if ',' in image_data else image_data
         
         # Decode base64
         image_bytes = base64.b64decode(data)
         image = Image.open(io.BytesIO(image_bytes))
-        
+
         # Convert to OpenCV format
-        image_np = np.array(image)[..., :3]  # Remove alpha channel if exists
+        image_np = np.array(image)[..., :3]  # Remove alpha if needed
         image_cv = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
-        
-        # Run inference
+
+        # Run YOLO
         results = model(image_cv, conf=0.25, iou=0.45)
-        
-        # Process results
+
         detections = []
         for result in results:
             for box in result.boxes:
                 detections.append({
                     "label": model.names[int(box.cls.item())],
                     "confidence": float(box.conf.item()),
-                    "bbox": box.xyxy[0].tolist()  # [x1, y1, x2, y2]
+                    "bbox": box.xyxy[0].tolist()
                 })
-        
+
+        # Return original image again as base64
+        _, buffer = cv2.imencode('.jpg', image_cv)
+        encoded_image = base64.b64encode(buffer).decode('utf-8')
+
         return {
             "original_height": image_np.shape[0],
             "original_width": image_np.shape[1],
-            "detections": detections
+            "detections": detections,
+            "base64_image": f"data:image/jpeg;base64,{encoded_image}"
         }
-        
+
     except Exception as e:
         print(f"Error processing image: {str(e)}")
         raise
+
 
 @app.route('/upload', methods=['POST'])
 def upload():
@@ -70,7 +75,8 @@ def upload():
                 "image_size": {
                     "width": result["original_width"],
                     "height": result["original_height"]
-                }
+                },
+                    "base64_image": result["base64_image"]  # NEW
             })
         
         return jsonify({"results": results})

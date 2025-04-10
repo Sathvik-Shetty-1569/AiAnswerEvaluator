@@ -5,39 +5,36 @@ const ResultsScreen = ({ route }) => {
   const { originalImages, results } = route.params;
   const { width, height } = Dimensions.get('window');
 
-  // Filter to only show images that have detections
-  const detectedImages = originalImages.filter((_, index) => 
-    results[index]?.detections?.length > 0
-  );
-
-  // Get corresponding results for detected images
-  const detectedResults = results.filter(r => r.detections?.length > 0);
+  const allResults = results || [];
 
   return (
     <View style={{ flex: 1 }}>
-      {detectedImages.length > 0 ? (
+      {allResults.length > 0 ? (
         <FlatList
-          data={detectedImages}
+          data={allResults}
           renderItem={({ item, index }) => (
             <View style={{ width, height }}>
               {/* Display the image in full screen */}
-              <Image 
-                source={{ uri: item.uri }} 
-                style={styles.fullScreenImage}
-                resizeMode="contain"
-              />
-              
+              {item.base64_image && (
+                <Image
+                  source={{ uri: item.base64_image }}
+                  style={styles.fullScreenImage}
+                  resizeMode="contain"
+                />
+              )}
               {/* Display detection info overlay */}
-              <View style={styles.detectionInfo}>
-                <Text style={styles.infoText}>
-                  Detections: {detectedResults[index].detections.length}
-                </Text>
-                {detectedResults[index].detections.map((d, i) => (
-                  <Text key={i} style={styles.infoText}>
-                    {d.label} ({Math.round(d.confidence * 100)}%)
+              {item.detections && item.detections.length > 0 && (
+                <View style={styles.detectionInfo}>
+                  <Text style={styles.infoText}>
+                    Detections: {item.detections.length}
                   </Text>
-                ))}
-              </View>
+                  {item.detections.map((d, i) => (
+                    <Text key={i} style={styles.infoText}>
+                      {d.label} ({Math.round(d.confidence * 100)}%)
+                    </Text>
+                  ))}
+                </View>
+              )}
             </View>
           )}
           keyExtractor={(item, index) => index.toString()}
