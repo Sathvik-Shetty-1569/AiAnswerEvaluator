@@ -53,52 +53,22 @@ def process_image(image_data):
         # Run YOLO
         results = model(image_cv, conf=0.25, iou=0.45)
 
-        detections = []
+        cropped_pairs = []
         for result in results:
             for box in result.boxes:
                 class_id = int(box.cls.item())
                 label = custom_label_map.get(class_id, str(class_id))  # fallback to ID if not found
-
+                
                 
                 if label == "Pair":
-                    continue
+                    x1, y1, x2, y2 = map(int, box.xyxy[0])
+                    cropped = image_np[y1:y2, x1:x2]
+                    _, buffer = cv2.imencode('.jpg', cropped)
+                    encoded_crop = base64.b64encode(buffer).decode('utf-8')
+                    cropped_pairs.append(f"data:image/jpeg;base64,{encoded_crop}")
 
-                display_label = custom_label_map.get(label, label)
-
-
-                x1, y1, x2, y2 = map(int, box.xyxy[0])
-                confidence = float(box.conf.item())
-                box_color = label_colors[label]
-                label_bg_color = tuple((c + 80) % 256 for c in box_color)  # Slightly different for label background
-
-                # 🟩 Draw rectangle
-                cv2.rectangle(image_cv, (x1, y1), (x2, y2), box_color, 2)
-
-                # 🏷️ Draw label text
-                text = f"{label} {confidence:.2f}"
-                (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
-                cv2.rectangle(image_cv, (x1, y1 - th - 4), (x1 + tw, y1), label_bg_color, -1)
-                cv2.putText(image_cv, text, (x1, y1 - 2), cv2.FONT_HERSHEY_SIMPLEX,
-                0.5, (255, 255, 255), 1)
-
-
-                detections.append({
-                    "label":label,
-                    "confidence": confidence,
-                    "bbox":  [x1, y1, x2, y2]
-                })
-
-        # Return original image again as base64
-        _, buffer = cv2.imencode('.jpg', image_cv)
-        encoded_image = base64.b64encode(buffer).decode('utf-8')
-
-        return {
-            "original_height": image_np.shape[0],
-            "original_width": image_np.shape[1],
-            "detections": detections,
-            "base64_image": f"data:image/jpeg;base64,{encoded_image}"
-        }
-
+        return cropped_pairs
+    
     except Exception as e:
         print(f"Error processing image: {str(e)}")
         raise
@@ -112,14 +82,9 @@ def upload():
     try:
         results = []
         for image_data in request.json['images']:
-            result = process_image(image_data)
+            cropped_pairs = process_image(image_data)
             results.append({
-                "detections": result["detections"],
-                "image_size": {
-                    "width": result["original_width"],
-                    "height": result["original_height"]
-                },
-                    "base64_image": result["base64_image"]  # NEW
+                "cropped_pairs": cropped_pairs
             })
         
         return jsonify({"results": results})

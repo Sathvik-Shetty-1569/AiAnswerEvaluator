@@ -17,7 +17,7 @@ const GalleryScreen = ({ route, navigation }) => {
       return img;
     })
     .filter(Boolean); // remove nulls
-});
+  });
   
   const [isLoading, setIsLoading] = useState(false);
   const { width, height } = Dimensions.get('window');
@@ -33,16 +33,16 @@ const GalleryScreen = ({ route, navigation }) => {
       if (result.assets) {
         const newImages = result.assets.map(asset => {
           console.log('Asset received:', {
-            uri: asset.uri,
-            hasBase64: !!asset.base64,
-            type: asset.type
+            uri: asset?.uri,
+            hasBase64: !!asset?.base64,
+            type: asset?.type
           });
 
           return {
-            uri: asset.uri,
-            base64: asset.base64, // This must exist
-            type: asset.type || 'image/jpeg',
-            name: asset.fileName || `image_${Date.now()}`,
+            uri: asset?.uri,
+            base64: asset?.base64, // This must exist
+            type: asset?.type || 'image/jpeg',
+            name: asset?.fileName || `image_${Date.now()}`,
           };
         });
         setImages([...images, ...newImages]);
@@ -53,32 +53,31 @@ const GalleryScreen = ({ route, navigation }) => {
     }
   };
 
-    const handleUpload = async () => {
-      if (images.length === 0) return;
+  const handleUpload = async () => {
+    if (images.length === 0) return;
 
-      setIsLoading(true);
-      try {
-        // Only include images with base64 data
-        const uploadableImages = images.filter(img => img.base64);
-        
-        const response = await axios.post('http://192.168.1.205:5000/upload', {
-          images: uploadableImages.map(img => `data:${img.type};base64,${img.base64}`)
-        });
+    setIsLoading(true);
+    try {
+      // Only include images with base64 data
+      const uploadableImages = images.filter(img => img.base64);
 
-        // Handle response
-        console.log('Server response:', response.data);
+      const response = await axios.post('http://192.168.1.205:5000/upload', {
+        images: uploadableImages.map(img => `data:${img.type};base64,${img.base64}`)
+      });
 
-        navigation.navigate('ResultsScreen', {
-          originalImages: images,
-          results: response.data.results
-        });
-      } catch (error) {
-        console.error('Upload failed:', error);
-        Alert.alert('Upload Error', error.response?.data?.error || error.message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+      // Handle response
+      console.log('Server response:', response.data);
+
+      navigation.navigate('ResultsScreen', {
+        results: response.data.results
+      });
+    } catch (error) {
+      console.error('Upload failed:', error);
+      Alert.alert('Upload Error', error.response?.data?.error || error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -87,7 +86,7 @@ const GalleryScreen = ({ route, navigation }) => {
         renderItem={({ item }) => (
           <View style={{ width, height }}>
             <Image
-              source={{ uri: item.uri }}
+              source={{ uri: item?.uri }}
               style={styles.fullScreenImage}
               resizeMode="contain"
             />
@@ -157,3 +156,4 @@ const styles = StyleSheet.create({
 });
 
 export default GalleryScreen;
+
