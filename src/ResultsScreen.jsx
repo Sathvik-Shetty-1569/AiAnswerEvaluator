@@ -1,51 +1,213 @@
-import React from 'react';
-import { View, ScrollView, Image, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, ScrollView, Image, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 
-const ResultsScreen = ({ route }) => {
+const ResultsScreen = ({ route,navigation }) => {
   const { results } = route.params;
+  const [marks, setMarks] = useState({});
+  const [expandedItems, setExpandedItems] = useState({});
+
+  const handleMarkChange = (resultIndex, pairIndex, value) => {
+    setMarks(prev => ({
+      ...prev,
+      [`${resultIndex}-${pairIndex}`]: value
+    }));
+  };
+
+
+
+  const toggleExpand = (resultIndex, pairIndex) => {
+    setExpandedItems(prev => ({
+      ...prev,
+      [`${resultIndex}-${pairIndex}`]: !prev[`${resultIndex}-${pairIndex}`]
+    }));
+  };
+
+  const handleSave = () => {
+    console.log("Saved marks:", marks);
+    // Add your save logic here (API call, etc.)
+    alert("Marks saved successfully!");
+    navigation.navigate('SaveResultsScreen');
+
+  };
 
   return (
+    <View style={styles.mainContainer}>
+
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.heading}>Detected Cropped Pairs</Text>
-      {results.map((result, index) => (
-        <View key={index} style={styles.resultBlock}>
-          {result.cropped_pairs.map((base64Image, idx) => (
-            <Image
-              key={idx}
-              source={{ uri: base64Image }}
-              style={styles.image}
-              resizeMode="contain"
-            />
+      <Text style={styles.heading}>Set Evaluation Marks</Text>
+
+      {results.map((result, resultIndex) => (
+
+        <View key={resultIndex} style={styles.resultBlock}>
+          
+         
+          {result.cropped_pairs.map((base64Image, pairIndex) => (
+            <View key={pairIndex} style={styles.card}>
+
+
+              <TouchableOpacity
+                style={styles.cardHeader}
+                onPress={() => toggleExpand(resultIndex, pairIndex)}
+              >
+                <Text style={styles.cardTitle}>
+                  Question {resultIndex + 1}-{pairIndex + 1}
+                </Text>
+                <Text style={styles.expandIcon}>
+                  {expandedItems[`${resultIndex}-${pairIndex}`] ? '▲' : '▼'}
+                </Text>
+              </TouchableOpacity>
+
+              {expandedItems[`${resultIndex}-${pairIndex}`] && (
+                <View style={styles.cardContent}>
+
+
+                  <View style={styles.inputGroup}>
+                    <Text style={styles.inputLabel}>Marks:</Text>
+                    <TextInput
+                      style={styles.input}
+                      keyboardType="numeric"
+                      placeholder="0"
+                      placeholderTextColor="#999"
+                      value={marks[`${resultIndex}-${pairIndex}`] || ''}
+                      onChangeText={(text) =>
+                        handleMarkChange(resultIndex, pairIndex, text)
+                      }
+                    />
+                  </View>
+
+                  <Image
+                    source={{ uri: base64Image }}
+                    style={styles.image}
+                    resizeMode="contain"
+                  />
+                </View>
+              )}
+            </View>
           ))}
         </View>
       ))}
     </ScrollView>
+    <View style={styles.buttonContainer}>
+        <TouchableOpacity 
+          style={styles.saveButton}
+          onPress={handleSave}
+        >
+          <Text style={styles.saveButtonText}>Save Marks</Text>
+        </TouchableOpacity>
+        </View>
+        </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
-    alignItems: 'center',
+    padding: 20,
+    paddingBottom: 40,
   },
   heading: {
     fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 16,
+    marginBottom: 20,
+    color: '#333',
+    textAlign: 'center',
   },
   resultBlock: {
-    marginBottom: 20,
-    width: '100%',
+    marginBottom: 15,
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginBottom: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#444',
+  },
+  expandIcon: {
+    fontSize: 16,
+    color: '#666',
+  },
+  cardContent: {
+    padding: 15,
+  },
+  inputGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  inputLabel: {
+    fontSize: 15,
+    color: '#555',
+    width: 80,
+    marginRight: 10,
+  },
+  dropdownContainer: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  dropdown: {
+    height: 45,
+    color: '#333',
+    backgroundColor: '#f9f9f9',
+  },
+  input: {
+    flex: 1,
+    height: 45,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    fontSize: 15,
+    color: '#333',
+    backgroundColor: '#f9f9f9',
   },
   image: {
-    width: 300,
+    width: '100%',
     height: 200,
-    marginVertical: 8,
-    borderWidth: 1,
-    borderColor: '#ccc',
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#eee',
+    marginTop: 10,
   },
+  saveButton: {
+    backgroundColor: '#007BFF',
+    paddingVertical: 12,
+    paddingHorizontal: 25,
+    borderRadius: 25,
+    elevation: 3,
+    minWidth: 120,
+    alignItems: 'center'
+  },
+  saveButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  buttonContainer: {
+    position: 'absolute',
+    bottom: 20,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+
 });
 
 export default ResultsScreen;

@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import ImagePickerScreen from './src/ImagePickerScreen.jsx';
 import GalleryScreen from './src/GalleryScreen.jsx';
 import ResultsScreen from './src/ResultsScreen.jsx';
+import SaveResultsScreen from './src/SaveResultsScreen.jsx';
 
 
 // Create a stack navigator
@@ -30,6 +31,12 @@ export default function App() {
         name="ResultsScreen"
          component={ResultsScreen}
          options={{title: 'Question and Answer Detection'}} />
+
+        <Stack.Screen 
+          name="SaveResultsScreen" 
+          component={SaveResultsScreen} 
+          options={{ title: 'Result Display' }}
+        />
 
       </Stack.Navigator>
     </NavigationContainer>
