@@ -100,6 +100,10 @@ const ResultsScreen = ({ route,navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  mainContainer: {
+    flex: 1,
+    backgroundColor: '#f5f5f5'
+  },
   container: {
     padding: 20,
     paddingBottom: 40,
@@ -201,11 +205,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   buttonContainer: {
-    position: 'absolute',
     bottom: 20,
     left: 0,
     right: 0,
     alignItems: 'center',
+    position: 'absolute',
   },
 
 });
