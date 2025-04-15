@@ -9,7 +9,9 @@ import cv2
 from ultralytics import YOLO
 import torch
 import random
-import easyocr  # ✅ NEW IMPORT
+import google.generativeai as genai
+genai.configure(api_key="AIzaSyBSBd7-8aW0-ntXah9T8p3Vc93X6uF98ag")
+
 
 
 app = Flask(__name__)
@@ -17,6 +19,7 @@ CORS(app)  # Enable CORS
 
 # Disable Flask's reloader for stability with YOLO
 use_reloader = False
+model_OCR = genai.GenerativeModel("gemini-1.5-flash")
 
 # Load model once at startup
 model = YOLO("./BackendServer/best.pt")
@@ -40,7 +43,6 @@ def generate_label_colors(labels):
 
 label_colors = generate_label_colors(custom_label_map.values())
 
-reader = easyocr.Reader(['en'], gpu=torch.cuda.is_available())
 
 
 def get_intersection_area(box1, box2):
@@ -59,14 +61,28 @@ def get_box_area(box):
     x1, y1, x2, y2 = box
     return (x2 - x1) * (y2 - y1)
 
-def extract_text_easyocr(cropped_image_np):
+def extract_text_gemini(cropped_image_np):
     try:
-        result = reader.readtext(cropped_image_np, detail=0)
-        return " ".join(result).strip()
-    except Exception as e:
-        print(f"OCR Error: {e}")
-        return ""
+        # Encode image to JPEG bytes
+        success, encoded_image = cv2.imencode('.jpg', cropped_image_np)
+        if not success:
+            return ""
 
+        image_bytes = encoded_image.tobytes()
+
+        model = genai.GenerativeModel('gemini-1.5-flash')
+        response = model.generate_content([
+            "Extract only the text from this image. Don't explain anything.",
+            {
+                "mime_type": "image/jpeg",
+                "data": image_bytes
+            }
+        ])
+
+        return response.text.strip()
+    except Exception as e:
+        print(f"Gemini OCR Error: {e}")
+        return ""
 def process_image(image_data):
     try:
         # Extract base64 data
@@ -137,12 +153,12 @@ def process_image(image_data):
             if best_q:
                 qx1, qy1, qx2, qy2 = best_q['coords']
                 cropped_q = image_np[qy1:qy2, qx1:qx2]
-                q_text = extract_text_easyocr(cropped_q)
+                q_text = extract_text_gemini(cropped_q)
 
             if best_a:
                 ax1, ay1, ax2, ay2 = best_a['coords']
                 cropped_a = image_np[ay1:ay2, ax1:ax2]
-                a_text = extract_text_easyocr(cropped_a)
+                a_text = extract_text_gemini(cropped_a)
 
             qa_dict[q_text] = a_text
 
