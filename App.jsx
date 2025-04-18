@@ -5,6 +5,7 @@ import ImagePickerScreen from './src/ImagePickerScreen.jsx';
 import GalleryScreen from './src/GalleryScreen.jsx';
 import ResultsScreen from './src/ResultsScreen.jsx';
 import SaveResultsScreen from './src/SaveResultsScreen.jsx';
+import SavedModelsScreen from './src/SavedModelScreen.jsx';
 
 
 // Create a stack navigator
@@ -36,6 +37,11 @@ export default function App() {
           name="SaveResultsScreen" 
           component={SaveResultsScreen} 
           options={{ title: 'Result Display' }}
+        />
+        <Stack.Screen 
+          name="SavedModelScreen" 
+          component={SavedModelsScreen} 
+          options={{ title: 'Saved Models' }}
         />
 
       </Stack.Navigator>

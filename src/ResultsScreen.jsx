@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Image, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import { db } from '../firebaseConfig'; // adjust path
+import { collection, addDoc, getDocs } from 'firebase/firestore';
+
 
 const ResultsScreen = ({ route,navigation }) => {
   const { results } = route.params;
@@ -23,28 +26,38 @@ const ResultsScreen = ({ route,navigation }) => {
     }));
   };
 
-  const handleSave = () => {
-    const finalData = [];
+  const handleSave = async() => {
+    try {
 
+    const finalData = [];
+    const modelName = "";
     results.forEach((result, resultIndex) => {
       const qaPairs = result.qa_dict ? Object.entries(result.qa_dict) : [];
-      result.cropped_pairs.forEach((image, pairIndex) => {
+      result.cropped_pairs.forEach((_, pairIndex) => {
         const key = `${resultIndex}-${pairIndex}`;
         const [question, answer] = qaPairs[pairIndex] || ['N/A', 'N/A'];
 
         finalData.push({
-          image,
           question,
           answer,
           mark: marks[key] || '0',
         });
       });
     });
-  
+
     console.log('Final Structured Data:', finalData);
-  
-    // If you want to pass it to SaveResultsScreen:
-    navigation.navigate('SaveResultsScreen', { finalData });
+    
+    await addDoc(collection(db, 'models'), {
+      name: "Model_1",
+      data: finalData,
+      timestamp: new Date()
+    });
+    console.log(`✅ Saved to Firestore as ${modelName}`);    
+      navigation.navigate('ImagePicker'); // Go to saved screen
+
+  } catch (e) {
+    console.error('Saving error:', e);
+  }
 
   };
 
@@ -110,7 +123,7 @@ const ResultsScreen = ({ route,navigation }) => {
           style={styles.saveButton}
           onPress={handleSave}
         >
-          <Text style={styles.saveButtonText}>Save Marks</Text>
+          <Text style={styles.saveButtonText}>Create Model</Text>
         </TouchableOpacity>
         </View>
         </View>
