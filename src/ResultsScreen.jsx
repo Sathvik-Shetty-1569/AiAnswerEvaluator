@@ -5,6 +5,7 @@ const ResultsScreen = ({ route,navigation }) => {
   const { results } = route.params;
   const [marks, setMarks] = useState({});
   const [expandedItems, setExpandedItems] = useState({});
+  
 
   const handleMarkChange = (resultIndex, pairIndex, value) => {
     setMarks(prev => ({
@@ -23,10 +24,27 @@ const ResultsScreen = ({ route,navigation }) => {
   };
 
   const handleSave = () => {
-    console.log("Saved marks:", marks);
-    // Add your save logic here (API call, etc.)
-    alert("Marks saved successfully!");
-    navigation.navigate('SaveResultsScreen');
+    const finalData = [];
+
+    results.forEach((result, resultIndex) => {
+      const qaPairs = result.qa_dict ? Object.entries(result.qa_dict) : [];
+      result.cropped_pairs.forEach((image, pairIndex) => {
+        const key = `${resultIndex}-${pairIndex}`;
+        const [question, answer] = qaPairs[pairIndex] || ['N/A', 'N/A'];
+
+        finalData.push({
+          image,
+          question,
+          answer,
+          mark: marks[key] || '0',
+        });
+      });
+    });
+  
+    console.log('Final Structured Data:', finalData);
+  
+    // If you want to pass it to SaveResultsScreen:
+    navigation.navigate('SaveResultsScreen', { finalData });
 
   };
 

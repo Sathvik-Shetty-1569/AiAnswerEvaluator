@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 
-const SaveResultsScreen = () => {
+const SaveResultsScreen = ({route}) => {
+  const { finalData } = route.params;
+
   // Mock data - in a real app, you would get this from navigation params
   const mockResults = {
     totalQuestions: 10,
