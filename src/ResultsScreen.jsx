@@ -8,7 +8,8 @@ const ResultsScreen = ({ route,navigation }) => {
   const { results } = route.params;
   const [marks, setMarks] = useState({});
   const [expandedItems, setExpandedItems] = useState({});
-  
+  const [modelName, setModelName] = useState(''); // State for model name input
+
 
   const handleMarkChange = (resultIndex, pairIndex, value) => {
     setMarks(prev => ({
@@ -28,9 +29,12 @@ const ResultsScreen = ({ route,navigation }) => {
 
   const handleSave = async() => {
     try {
+      if (!modelName.trim()) {
+        alert('Please enter a model name');
+        return;
+      }
 
     const finalData = [];
-    const modelName = "";
     results.forEach((result, resultIndex) => {
       const qaPairs = result.qa_dict ? Object.entries(result.qa_dict) : [];
       result.cropped_pairs.forEach((_, pairIndex) => {
@@ -48,7 +52,7 @@ const ResultsScreen = ({ route,navigation }) => {
     console.log('Final Structured Data:', finalData);
     
     await addDoc(collection(db, 'models'), {
-      name: "Model_1",
+      name: modelName.trim(), // Use the user-provided name
       data: finalData,
       timestamp: new Date()
     });
@@ -57,6 +61,8 @@ const ResultsScreen = ({ route,navigation }) => {
 
   } catch (e) {
     console.error('Saving error:', e);
+    alert('Failed to save model. Please try again.');
+
   }
 
   };
@@ -66,6 +72,18 @@ const ResultsScreen = ({ route,navigation }) => {
 
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.heading}>Set Evaluation Marks</Text>
+
+      <View style={styles.modelNameContainer}>
+          <Text style={styles.modelNameLabel}>Model Name:</Text>
+          <TextInput
+            style={styles.modelNameInput}
+            placeholder="Enter model name"
+            placeholderTextColor="#999"
+            value={modelName}
+            onChangeText={setModelName}
+            maxLength={50}
+          />
+        </View>
 
       {results.map((result, resultIndex) => (
 
@@ -179,6 +197,7 @@ const styles = StyleSheet.create({
   cardContent: {
     padding: 15,
   },
+  
   inputGroup: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -242,6 +261,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     position: 'absolute',
   },
+
+  modelNameContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  modelNameLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#444',
+    marginBottom: 8,
+  },
+  modelNameInput: {
+    height: 45,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    fontSize: 15,
+    color: '#333',
+    backgroundColor: '#f9f9f9',
+  }
 
 });
 
