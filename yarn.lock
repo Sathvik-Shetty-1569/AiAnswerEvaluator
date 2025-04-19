@@ -2034,12 +2034,17 @@
     prompts "^2.4.2"
     semver "^7.5.2"
 
-"@react-native-firebase/app@^21.14.0":
+"@react-native-firebase/app@^21.14.0", "@react-native-firebase/app@21.14.0":
   version "21.14.0"
   resolved "https://registry.npmjs.org/@react-native-firebase/app/-/app-21.14.0.tgz"
   integrity sha512-vBNfn7PoQrZfANLJnJiWZSHVu7WG6hjM5w3MDfmG8DLdr8VsAVBUgsn8lGpqobSuno1vTgwDIhR8PYZjMGsuvg==
   dependencies:
     firebase "11.3.1"
+
+"@react-native-firebase/firestore@^21.14.0":
+  version "21.14.0"
+  resolved "https://registry.npmjs.org/@react-native-firebase/firestore/-/firestore-21.14.0.tgz"
+  integrity sha512-nk8i4le8uQeydRo1JymUCUOWprVK8FUlgtjG0ZG3ne7qt7NvmzgoK59KGwP+G5e8th2wWgACDHmvRrQK6ctXlA==
 
 "@react-native-picker/picker@^2.11.0":
   version "2.11.0"

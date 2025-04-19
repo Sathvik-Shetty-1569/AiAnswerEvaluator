@@ -1,31 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import firestore from '@react-native-firebase/firestore';
+import { useNavigation } from '@react-navigation/native';
 
 const SavedModelScreen = () => {
   const [savedModels, setSavedModels] = useState([]);
+  const navigation = useNavigation();
 
   useEffect(() => {
-    const fetchSavedModels = async () => {
+    const fetchModelsFromFirestore = async () => {
       try {
-        const saved = await AsyncStorage.getItem('savedModels');
-        const parsed = saved ? JSON.parse(saved) : [];
-        setSavedModels(parsed);
+        const snapshot = await firestore().collection('models').get();
+        const models = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setSavedModels(models);
       } catch (e) {
-        console.error('Loading saved models failed', e);
+        console.error('Error fetching models:', e);
       }
     };
 
-    const unsubscribe = fetchSavedModels();
-    return () => unsubscribe;
+    fetchModelsFromFirestore();
   }, []);
 
   const renderItem = ({ item }) => (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() => navigation.navigate('ModelDetailsScreen', { modelData: item })}
+    >
       <Text style={styles.title}>{item.name}</Text>
-      <Text style={styles.subtitle}>Saved: {item.timestamp}</Text>
+      <Text style={styles.subtitle}>Saved: {item.createdAt?.toDate().toLocaleString() ?? 'Unknown'}</Text>
       <Text style={styles.subtitle}>Total Pairs: {item.data.length}</Text>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
@@ -40,42 +47,39 @@ const SavedModelScreen = () => {
     </View>
   );
 };
+export default SavedModelScreen;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#f4f4f4',
+    backgroundColor: '#fff',
   },
   header: {
     fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 12,
+    marginBottom: 16,
     textAlign: 'center',
   },
   card: {
-    backgroundColor: '#fff',
     padding: 16,
-    marginVertical: 8,
+    marginBottom: 12,
+    backgroundColor: '#f0f0f0',
     borderRadius: 10,
-    elevation: 3,
   },
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
+    marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
     color: '#666',
-    marginTop: 4,
   },
   empty: {
+    marginTop: 40,
+    fontSize: 16,
     textAlign: 'center',
     color: '#999',
-    marginTop: 50,
-    fontSize: 16,
   },
 });
-
-export default SavedModelScreen;

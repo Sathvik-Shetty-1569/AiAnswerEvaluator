@@ -6,6 +6,7 @@ import GalleryScreen from './src/GalleryScreen.jsx';
 import ResultsScreen from './src/ResultsScreen.jsx';
 import SaveResultsScreen from './src/SaveResultsScreen.jsx';
 import SavedModelsScreen from './src/SavedModelScreen.jsx';
+import ModelDetailsScreen from './src/ModelDetailsScreen.jsx';
 
 
 // Create a stack navigator
@@ -15,34 +16,38 @@ export default function App() {
   return (
     <NavigationContainer>
       <Stack.Navigator>
-      {/* Define the first screen of the stack navigator */}
-      <Stack.Screen 
-          name="ImagePicker" 
-          component={ImagePickerScreen} 
-          options={{ headerShown : false }}
+        {/* Define the first screen of the stack navigator */}
+        <Stack.Screen
+          name="ImagePicker"
+          component={ImagePickerScreen}
+          options={{ headerShown: false }}
         />
         {/* Define the second screen of the stack navigator */}
-        <Stack.Screen 
-          name="GalleryScreen" 
-          component={GalleryScreen} 
+        <Stack.Screen
+          name="GalleryScreen"
+          component={GalleryScreen}
           options={{ title: 'Gallery' }}
         />
         {/* Define the third screen of the stack navigator */}
-        <Stack.Screen 
-        name="ResultsScreen"
-         component={ResultsScreen}
-         options={{title: 'Question and Answer Detection'}} />
+        <Stack.Screen
+          name="ResultsScreen"
+          component={ResultsScreen}
+          options={{ title: 'Question and Answer Detection' }} />
 
-        <Stack.Screen 
-          name="SaveResultsScreen" 
-          component={SaveResultsScreen} 
+        <Stack.Screen
+          name="SaveResultsScreen"
+          component={SaveResultsScreen}
           options={{ title: 'Result Display' }}
         />
-        <Stack.Screen 
-          name="SavedModelScreen" 
-          component={SavedModelsScreen} 
+        <Stack.Screen
+          name="SavedModelScreen"
+          component={SavedModelsScreen}
           options={{ title: 'Saved Models' }}
         />
+
+        <Stack.Screen name="ModelDetailsScreen"
+         component={ModelDetailsScreen} />
+
 
       </Stack.Navigator>
     </NavigationContainer>

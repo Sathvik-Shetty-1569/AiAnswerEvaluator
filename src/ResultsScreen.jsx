@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Image, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { db } from '../firebaseConfig'; // adjust path
-import { collection, addDoc, getDocs } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp  } from 'firebase/firestore';
 
 
 const ResultsScreen = ({ route,navigation }) => {
@@ -54,7 +54,7 @@ const ResultsScreen = ({ route,navigation }) => {
     await addDoc(collection(db, 'models'), {
       name: modelName.trim(), // Use the user-provided name
       data: finalData,
-      timestamp: new Date()
+      createdAt: serverTimestamp(),
     });
     console.log(`✅ Saved to Firestore as ${modelName}`);    
       navigation.navigate('ImagePicker'); // Go to saved screen
