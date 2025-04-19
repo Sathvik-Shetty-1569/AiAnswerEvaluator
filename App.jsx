@@ -19,7 +19,7 @@ export default function App() {
       <Stack.Screen 
           name="ImagePicker" 
           component={ImagePickerScreen} 
-          options={{ title: 'Select Images' }}
+          options={{ headerShown : false }}
         />
         {/* Define the second screen of the stack navigator */}
         <Stack.Screen 
