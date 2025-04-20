@@ -2,8 +2,7 @@ import React from 'react';
 import {View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-
-
+import Icons from 'react-native-vector-icons/MaterialCommunityIcons'
 
 // Component to pick images from the user's library
 const ImagePickerScreen = ({ navigation }) => {
@@ -45,7 +44,7 @@ const ImagePickerScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Document Scanner</Text>
+        <Text style={styles.title}>Ai AnswerEvaluator</Text>
         <Text style={styles.subtitle}>Upload or select saved models</Text>
       </View>
 
@@ -55,8 +54,8 @@ const ImagePickerScreen = ({ navigation }) => {
           onPress={pickImages}
           activeOpacity={0.8}
         >
-          <Icon name="photo-library" size={24} color="#fff" style={styles.icon} />
-          <Text style={styles.buttonText}>Select Images</Text>
+          <Icon name="add-circle" size={24} color="#fff" style={styles.icon} />
+          <Text style={styles.buttonText}>Create New Evaluation Model</Text>
         </TouchableOpacity>
 
         <TouchableOpacity 
@@ -64,14 +63,14 @@ const ImagePickerScreen = ({ navigation }) => {
           onPress={() => navigation.navigate('SavedModelScreen')}
           activeOpacity={0.8}
         >
-          <Icon name="folder" size={24} color="#007AFF" style={styles.icon} />
-          <Text style={[styles.buttonText, styles.secondaryButtonText]}>Use Saved Model</Text>
+          <Icons name="folder-sync" size={24} color="#007AFF" style={styles.icon} />
+          <Text style={[styles.buttonText, styles.secondaryButtonText]}>Use Existing Model</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.illustrationContainer}>
       <Icon 
-    name="document-scanner" 
+      name="document-scanner" 
     size={120} 
     color="#007AFF" 
   />

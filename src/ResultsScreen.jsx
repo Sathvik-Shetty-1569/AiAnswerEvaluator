@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Image, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { db } from '../firebaseConfig'; // adjust path
-import { collection, addDoc, serverTimestamp  } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 
 const ResultsScreen = ({ route,navigation }) => {

@@ -7,6 +7,7 @@ import ResultsScreen from './src/ResultsScreen.jsx';
 import SaveResultsScreen from './src/SaveResultsScreen.jsx';
 import SavedModelsScreen from './src/SavedModelScreen.jsx';
 import ModelDetailsScreen from './src/ModelDetailsScreen.jsx';
+import Answerpicker from './src/Answerpicker.jsx';
 
 
 // Create a stack navigator
@@ -47,6 +48,10 @@ export default function App() {
 
         <Stack.Screen name="ModelDetailsScreen"
          component={ModelDetailsScreen} />
+
+         <Stack.Screen 
+         name = "Answerpicker.jsx"
+         component={Answerpicker} />
 
 
       </Stack.Navigator>
