@@ -68,7 +68,7 @@ const UploadAnswerServer = ({ route, navigation }) => {
       // Handle response
       console.log('Server response:', response.data);
 
-      navigation.navigate('ResultsScreen', {
+      navigation.navigate('SubmitAnswerScreen', {
         results: response.data.results
       });
     } catch (error) {

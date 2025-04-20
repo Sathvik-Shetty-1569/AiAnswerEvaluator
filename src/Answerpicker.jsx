@@ -52,7 +52,7 @@ const Answerpicker = ({navigation}) => {
   )
 }
 
-export default Answerpicker
+export default Answerpicker;
 
 const styles = StyleSheet.create({
     container: {

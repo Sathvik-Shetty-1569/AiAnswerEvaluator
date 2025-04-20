@@ -3,7 +3,7 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator }
 import { db } from '../firebaseConfig'; // adjust path
 import { collection, getDocs } from 'firebase/firestore';
 
-const SavedModelScreen = ({ navigation }) => {
+const SavedModelScreen = ({navigation }) => {
   const [savedModels, setSavedModels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

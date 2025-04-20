@@ -1,19 +1,17 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, Alert } from 'react-native';
+import { View, ScrollView, Text, StyleSheet,Image, TouchableOpacity, TextInput, ActivityIndicator, Alert } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { db } from '../firebaseConfig';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const SubmitAnswerScreen = ({ route, navigation }) => {
-  const { modelId } = route.params; // Get the model ID being evaluated
-  const [answers, setAnswers] = useState([]);
+  const { results } = route.params;
   const [studentName, setStudentName] = useState('');
+  const [expandedItems, setExpandedItems] = useState({});
   const [loading, setLoading] = useState(false);
 
   // Add a new answer field
-  const addAnswerField = () => {
-    setAnswers([...answers, { question: '', answer: '', mark: '' }]);
-  };
+  
 
   // Handle answer input changes
   const handleAnswerChange = (index, field, value) => {
@@ -22,37 +20,20 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
     setAnswers(updatedAnswers);
   };
 
+  const toggleExpand = (resultIndex, pairIndex) => {
+    setExpandedItems(prev => ({
+      ...prev,
+      [`${resultIndex}-${pairIndex}`]: !prev[`${resultIndex}-${pairIndex}`]
+    }));
+  };
+
   // Submit answers to Firestore
   const submitAnswers = async () => {
     if (!studentName.trim()) {
       Alert.alert('Error', 'Please enter student name');
       return;
     }
-
-    if (answers.some(a => !a.answer.trim())) {
-      Alert.alert('Error', 'Please fill all answer fields');
-      return;
-    }
-
-    setLoading(true);
     
-    try {
-      await addDoc(collection(db, 'evaluations'), {
-        modelId,
-        studentName,
-        answers,
-        createdAt: serverTimestamp(),
-        status: 'pending'
-      });
-      
-      Alert.alert('Success', 'Answers submitted successfully!');
-      navigation.goBack();
-    } catch (error) {
-      console.error('Submission error:', error);
-      Alert.alert('Error', 'Failed to submit answers');
-    } finally {
-      setLoading(false);
-    }
   };
 
   return (
@@ -71,32 +52,42 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
           />
         </View>
 
-        {/* Answer Fields */}
-        {answers.map((item, index) => (
-          <View key={index} style={styles.answerCard}>
-            <Text style={styles.cardTitle}>Question {index + 1}</Text>
-            
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Your Answer:</Text>
-              <TextInput
-                style={styles.textInput}
-                multiline
-                placeholder="Type your answer here"
-                value={item.answer}
-                onChangeText={(text) => handleAnswerChange(index, 'answer', text)}
-              />
-            </View>
-          </View>
-        ))}
+       {results.map((result, resultIndex) => (
+       
+               <View key={resultIndex} style={styles.resultBlock}>
+                 
+                
+                 {result.cropped_pairs.map((base64Image, pairIndex) => (
+                   <View key={pairIndex} style={styles.card}>
+       
+       
+                     <TouchableOpacity
+                       style={styles.cardHeader}
+                       onPress={() => toggleExpand(resultIndex, pairIndex)}
+                     >
+                       <Text style={styles.cardTitle}>
+                         Question {resultIndex + 1}-{pairIndex + 1}
+                       </Text>
+                       <Text style={styles.expandIcon}>
+                         {expandedItems[`${resultIndex}-${pairIndex}`] ? '▲' : '▼'}
+                       </Text>
+                     </TouchableOpacity>
+       
+                     {expandedItems[`${resultIndex}-${pairIndex}`] && (
+                       <View style={styles.cardContent}>
+                         <Image
+                           source={{ uri: base64Image }}
+                           style={styles.image}
+                           resizeMode="contain"
+                         />
+                       </View>
+                     )}
+                   </View>
+                 ))}
+               </View>
+             ))}
 
-        {/* Add Answer Button */}
-        <TouchableOpacity 
-          style={styles.addButton}
-          onPress={addAnswerField}
-        >
-          <Icon name="add" size={24} color="#007AFF" />
-          <Text style={styles.addButtonText}>Add Another Answer</Text>
-        </TouchableOpacity>
+       
       </ScrollView>
 
       {/* Submit Button */}
@@ -220,6 +211,38 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
+  },
+  cardContent: {
+    padding: 15,
+  },
+  image: {
+    width: '100%',
+    height: 200,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#eee',
+    marginTop: 10,
+  },
+  resultBlock: {
+    marginBottom: 15,
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginBottom: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
   },
 });
 
