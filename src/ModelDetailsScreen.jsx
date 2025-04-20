@@ -7,7 +7,7 @@ const ModelDetailsScreen = ({ route }) => {
   return (
     <View style={styles.container}>
       <Text style={styles.header}>{modelData.name}</Text>
-      <Text style={styles.subheader}>Saved: {modelData.timestamp}</Text>
+      <Text style={styles.subheader}>Saved: {modelData.createdAt.toLocaleString()}</Text>
       <FlatList
         data={modelData.data}
         keyExtractor={(item, index) => index.toString()}

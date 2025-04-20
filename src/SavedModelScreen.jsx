@@ -1,17 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import { db } from '../firebaseConfig'; // adjust path
 import { collection, getDocs } from 'firebase/firestore';
 
-
-
-
-const SavedModelScreen = () => {
+const SavedModelScreen = ({ navigation }) => {
   const [savedModels, setSavedModels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const navigation = useNavigation();
 
   useEffect(() => {
     const fetchModelsFromFirestore = async () => {
@@ -26,7 +21,7 @@ const SavedModelScreen = () => {
           ...doc.data(),
           createdAt: doc.data().createdAt?.toDate?.() || new Date()
 
-        }));
+        })).filter(model => model.data && model.data.length > 0);
         setSavedModels(models);
       } catch (e) {
         console.error('Error fetching models:', e);
@@ -38,12 +33,12 @@ const SavedModelScreen = () => {
     };
 
     fetchModelsFromFirestore();
-  }, []);
+  }, [navigation]);
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
       style={styles.card}
-      onPress={() => navigation.navigate('ModelDetailsScreen', { modelData: item })}
+      onPress={() => navigation.navigate('Answerpicker', { modelData: item })}
     >
       <Text style={styles.title}>{item.name}</Text>
       <Text style={styles.subtitle}>Saved: {item.createdAt.toLocaleString()}</Text>
