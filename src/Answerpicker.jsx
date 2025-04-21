@@ -4,9 +4,10 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 
-const Answerpicker = ({navigation}) => {
+const Answerpicker = ({navigation, route}) => {
 
-    
+  const { modelId } = route.params;
+
       const pickImages = async ()  => {
         try {
     
@@ -30,7 +31,7 @@ const Answerpicker = ({navigation}) => {
             name: item.fileName || `image_${Date.now()}`,
         }));
             // Navigate to the GalleryScreen with the combined images
-          navigation.navigate('UploadAnswerServer', { images: newImages });
+          navigation.navigate('UploadAnswerServer', { images: newImages, modelId});
     
       }
      } catch(error) {

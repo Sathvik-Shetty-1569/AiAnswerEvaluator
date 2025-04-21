@@ -4,6 +4,8 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import axios from 'axios';
 
 const UploadAnswerServer = ({ route, navigation }) => {
+  const { modelId } = route.params;
+
   // Initialize with proper image objects containing both uri and base64
   const [images, setImages] = useState(() => {
     // Convert existing URIs to proper image objects if needed
@@ -69,7 +71,8 @@ const UploadAnswerServer = ({ route, navigation }) => {
       console.log('Server response:', response.data);
 
       navigation.navigate('SubmitAnswerScreen', {
-        results: response.data.results
+        results: response.data.results,
+        modelId
       });
     } catch (error) {
       console.error('Upload failed:', error);

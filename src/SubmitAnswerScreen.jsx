@@ -1,24 +1,47 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Text, StyleSheet,Image, TouchableOpacity, TextInput, ActivityIndicator, Alert } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { db } from '../firebaseConfig';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { getDoc, doc } from 'firebase/firestore';
 
 const SubmitAnswerScreen = ({ route, navigation }) => {
+  const { modelId } = route.params;
   const { results } = route.params;
   const [studentName, setStudentName] = useState('');
   const [expandedItems, setExpandedItems] = useState({});
   const [loading, setLoading] = useState(false);
+  const [modelData, setModelData] = useState(null);
 
-  // Add a new answer field
+  useEffect(() => {
+    console.log('Fetching model data for modelId:', modelId); // First log
+    const fetchData = async () => {
+      try{
+      console.log('Creating document reference...');
+      const ModelRef = doc(db, 'models', modelId);
+      console.log('Fetching document snapshot...');
+
+      const ModelSnap = await getDoc(ModelRef);
+      console.log('Snapshot received:', ModelSnap);
+
   
-
-  // Handle answer input changes
-  const handleAnswerChange = (index, field, value) => {
-    const updatedAnswers = [...answers];
-    updatedAnswers[index][field] = value;
-    setAnswers(updatedAnswers);
-  };
+      if (ModelSnap.exists()) {
+        const data = ModelSnap.data();
+        console.log('Document data:', JSON.stringify(data, null, 2));
+        console.log('Full ModelSnap:', ModelSnap);
+        console.log('ModelSnap data:', ModelSnap.data());
+        console.log("AnswerSnap data:", results);
+        setModelData(ModelSnap.data());
+      } else {
+        console.warn('No document found for modelId:', modelId);
+      }
+    } catch (error) {
+      console.error('Error fetching model data:', error);
+    }
+    };
+  
+    fetchData();
+  }, [modelId]);
+  
 
   const toggleExpand = (resultIndex, pairIndex) => {
     setExpandedItems(prev => ({
@@ -102,7 +125,7 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
           ) : (
             <>
               <Icon name="cloud-upload" size={20} color="#fff" />
-              <Text style={styles.submitButtonText}>Submit Answers</Text>
+              <Text style={styles.submitButtonText}>Evaluate Answers</Text>
             </>
           )}
         </TouchableOpacity>
