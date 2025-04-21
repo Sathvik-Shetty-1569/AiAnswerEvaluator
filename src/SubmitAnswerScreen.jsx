@@ -55,21 +55,23 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
     }));
   };
 
-  const compareAnswersWithAI = async (studentAnswer, modelAnswer) => {
+  const compareAnswersWithAI = async (studentAnswer, modelAnswer ,maxMark) => {
     try {
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
       
-      const prompt = `Compare these two answers and determine if they are semantically equivalent:
+      const prompt = ` You're an exam evaluator. Compare the following student's answer with the model answer and give a mark out of ${maxMark}.
+
       
       Model Answer: "${modelAnswer}"
       
       Student Answer: "${studentAnswer}"
       
-      Return JSON response with this structure:
-      {
-        "isCorrect": boolean,
-        "explanation": string
-      }`;
+      Give a JSON response in the exact format:
+{
+  "markAwarded": number, // (should be between 0 and ${maxMark})
+  "explanation": string
+}
+`;
       
       const result = await model.generateContent(prompt);
       const response = await result.response;
@@ -81,18 +83,27 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
       // Parse the JSON response
       try {
         const parsedResponse = JSON.parse(jsonString);
-        return parsedResponse.isCorrect;
+        return {
+          awardedMarks: Math.min(Math.max(parseInt(parsedResponse.markAwarded), 0), maxMark),
+          explanation: parsedResponse.explanation || "No explanation provided."
+        };
       } catch (parseError) {
         console.error('Error parsing AI response:', parseError);
         console.log('Raw AI response:', text);
         // Fallback to exact match if parsing fails
-        return studentAnswer.trim() === modelAnswer.trim();
+        return {
+          awardedMarks: 0,
+          explanation: 'Parsing failed, defaulted to 0 marks.'
+        };
+
       }
       
     } catch (error) {
-      console.error('Error comparing answers with AI:', error);
-      // Fallback to exact match if AI fails
-      return studentAnswer.trim() === modelAnswer.trim();
+      console.error('AI comparison error:', error);
+      return {
+        awardedMarks: 0,
+        explanation: 'AI failed, defaulted to 0 marks.'
+      };
     }
   };
 
@@ -190,9 +201,10 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
             continue; // Skip to next question if no match found
           }
 
-          const isCorrect = await compareAnswersWithAI(
+          const evaluation = await compareAnswersWithAI(
             studentAnswer, 
-            matchedQuestion.answer
+            matchedQuestion.answer,
+            parseInt(matchedQuestion.mark)
           );
             
             evaluationResults.push({
@@ -200,8 +212,9 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
               studentQuestion: studentQuestionKey, // Keep original student question
               studentAnswer,
               correctAnswer: matchedQuestion.answer,
-              isCorrect,
-              marks: isCorrect ? parseInt(matchedQuestion.mark) : 0,
+              isCorrect: evaluation.awardedMarks === parseInt(matchedQuestion.mark),
+              explanation: evaluation.explanation,
+              marks: evaluation.awardedMarks,
               totalMarks: parseInt(matchedQuestion.mark)
             });
           } catch (error) {
