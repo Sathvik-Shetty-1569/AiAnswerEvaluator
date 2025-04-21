@@ -3,6 +3,10 @@ import { View, ScrollView, Text, StyleSheet,Image, TouchableOpacity, TextInput, 
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { db } from '../firebaseConfig';
 import { getDoc, doc } from 'firebase/firestore';
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+
+const genAI = new GoogleGenerativeAI('AIzaSyBseu8DC6KnqFRAyMpXjnw59fB0Yulbbms'); // Replace with your actual API key
+
 
 const SubmitAnswerScreen = ({ route, navigation }) => {
   const { modelId } = route.params;
@@ -51,6 +55,89 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
     }));
   };
 
+  const compareAnswersWithAI = async (studentAnswer, modelAnswer) => {
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+      
+      const prompt = `Compare these two answers and determine if they are semantically equivalent:
+      
+      Model Answer: "${modelAnswer}"
+      
+      Student Answer: "${studentAnswer}"
+      
+      Return JSON response with this structure:
+      {
+        "isCorrect": boolean,
+        "explanation": string
+      }`;
+      
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      const jsonStart = text.indexOf('{');
+      const jsonEnd = text.lastIndexOf('}') + 1;
+      const jsonString = text.slice(jsonStart, jsonEnd);
+      // Parse the JSON response
+      try {
+        const parsedResponse = JSON.parse(jsonString);
+        return parsedResponse.isCorrect;
+      } catch (parseError) {
+        console.error('Error parsing AI response:', parseError);
+        console.log('Raw AI response:', text);
+        // Fallback to exact match if parsing fails
+        return studentAnswer.trim() === modelAnswer.trim();
+      }
+      
+    } catch (error) {
+      console.error('Error comparing answers with AI:', error);
+      // Fallback to exact match if AI fails
+      return studentAnswer.trim() === modelAnswer.trim();
+    }
+  };
+
+  const compareQuestionsWithAI = async (studentQuestion, modelQuestion) => {
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+      
+      const prompt = `Determine if these two questions are the same, ignoring extra spaces or minor formatting differences:
+      
+      Model Question: "${modelQuestion}"
+      
+      Student Question: "${studentQuestion}"
+      
+      Return ONLY a JSON object with this exact structure:
+      {
+        "isSame": boolean,
+        "explanation": string
+      }`;
+      
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      // Extract JSON from response
+      const jsonStart = text.indexOf('{');
+      const jsonEnd = text.lastIndexOf('}') + 1;
+      const jsonString = text.slice(jsonStart, jsonEnd);
+      
+      try {
+        const parsedResponse = JSON.parse(jsonString);
+        return parsedResponse.isSame;
+      } catch (parseError) {
+        console.error('Error parsing AI response:', parseError);
+        console.log('Raw AI response:', text);
+        // Fallback to basic comparison if parsing fails
+        return studentQuestion.trim() === modelQuestion.trim();
+      }
+      
+    } catch (error) {
+      console.error('Error comparing questions with AI:', error);
+      return studentQuestion.trim() === modelQuestion.trim();
+    }
+  };
+
+
   // Submit answers to Firestore
   const submitAnswers = async () => {
     if (!studentName.trim()) {
@@ -71,42 +158,65 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
       const evaluationResults = [];
       const qaDict = results[0].qa_dict;
 
-  
+      const totalPossible = modelData.data.reduce(
+        (sum, item) => sum + parseInt(item.mark || 0), 
+              0
+            );
+
         // Compare each question in the student's answers with the model data
-        Object.entries(qaDict).forEach(([questionKey, studentAnswer]) => {
-          
-          const modelQuestion = modelData.data.find(
-            (item) => item.question.trim() === questionKey.trim()
-          );
-          
+        for (const [studentQuestionKey, studentAnswer] of Object.entries(qaDict)) {
+          try {
+            let matchedQuestion = modelData.data.find(
+              item => item.question.trim() === studentQuestionKey.trim()
+            );
   
-          if (modelQuestion) {
-            // Perform comparison - this is a simple exact match comparison
-            // You might want to implement more sophisticated text comparison
-            const isCorrect = studentAnswer.trim() === modelQuestion.answer.trim();
+          if (!matchedQuestion) {
+            console.log(`No exact match for "${studentQuestionKey}", trying AI comparison`);
+            for (const modelQuestion of modelData.data) {
+              const isSame = await compareQuestionsWithAI(
+                studentQuestionKey,
+                modelQuestion.question
+              );
+              if (isSame) {
+                matchedQuestion = modelQuestion;
+                console.log(`AI matched "${studentQuestionKey}" with "${modelQuestion.question}"`);
+                break;
+              }
+            }
+          }
+
+          if (!matchedQuestion) {
+            console.warn(`Question "${studentQuestionKey}" not found in model data`);
+            continue; // Skip to next question if no match found
+          }
+
+          const isCorrect = await compareAnswersWithAI(
+            studentAnswer, 
+            matchedQuestion.answer
+          );
             
             evaluationResults.push({
-              question: questionKey,
+              question: matchedQuestion.question, // Use the model's question text
+              studentQuestion: studentQuestionKey, // Keep original student question
               studentAnswer,
-              correctAnswer: modelQuestion.answer,
+              correctAnswer: matchedQuestion.answer,
               isCorrect,
-              marks: isCorrect ? parseInt(modelQuestion.mark) : 0,
-              totalMarks: parseInt(modelQuestion.mark)
+              marks: isCorrect ? parseInt(matchedQuestion.mark) : 0,
+              totalMarks: parseInt(matchedQuestion.mark)
             });
-          } else {
-            console.warn(`Question ${questionKey} not found in model data`);
-          }
-        });
+          } catch (error) {
+            console.error(`Error processing question "${studentQuestionKey}":`, error);
+            // Continue with next question even if one fails
+            continue;
+          }}
+          
   
       // Calculate total score
       const totalScore = evaluationResults.reduce(
         (sum, result) => sum + result.marks, 
         0
       );
-      const totalPossible = modelData.data.reduce(
-  (sum, item) => sum + parseInt(item.mark || 0), 
-        0
-      );
+      
   
       console.log('Evaluation results:', evaluationResults);
       console.log(`Score: ${totalScore}/${totalPossible}`);
@@ -137,6 +247,7 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
   
     
   };
+  
 
   return (
     <View style={styles.mainContainer}>
