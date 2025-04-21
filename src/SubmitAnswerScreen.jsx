@@ -234,6 +234,12 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
       console.log('Evaluation results:', evaluationResults);
       console.log(`Score: ${totalScore}/${totalPossible}`);
   
+      const finalData = {
+        evaluationResults,
+        totalScore,
+        totalPossible,
+        studentName
+      };
       // Show results to user
       Alert.alert(
         'Evaluation Complete',
@@ -241,12 +247,7 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
         [
           {
             text: 'OK',
-            onPress: () => navigation.navigate('SaveResultsScreen', { 
-              evaluationResults,
-              totalScore,
-              totalPossible,
-              studentName
-            })
+      onPress: () => navigation.navigate('SaveResultsScreen', { finalData })
           }
         ]
       );

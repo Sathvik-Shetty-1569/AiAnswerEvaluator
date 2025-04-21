@@ -3,28 +3,24 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-nati
 
 const SaveResultsScreen = ({route}) => {
   const { finalData } = route.params;
+  console.log("Final Results:", finalData);
 
-  // Mock data - in a real app, you would get this from navigation params
-  const mockResults = {
-    totalQuestions: 10,
-    correctAnswers: 7,
-    obtainedMarks: 35,
-    totalMarks: 50,
-    percentage: 70,
-    timestamp: new Date().toLocaleString(),
-    questionDetails: [
-      { id: 1, marksObtained: 5, totalMarks: 5, status: 'Correct' },
-      { id: 2, marksObtained: 5, totalMarks: 5, status: 'Correct' },
-      { id: 3, marksObtained: 5, totalMarks: 5, status: 'Correct' },
-      { id: 4, marksObtained: 5, totalMarks: 5, status: 'Correct' },
-      { id: 5, marksObtained: 5, totalMarks: 5, status: 'Correct' },
-      { id: 6, marksObtained: 5, totalMarks: 10, status: 'Partial' },
-      { id: 7, marksObtained: 0, totalMarks: 5, status: 'Incorrect' },
-      { id: 8, marksObtained: 5, totalMarks: 5, status: 'Correct' },
-      { id: 9, marksObtained: 0, totalMarks: 5, status: 'Incorrect' },
-      { id: 10, marksObtained: 0, totalMarks: 5, status: 'Incorrect' },
-    ]
-  };
+  const evaluationResults = finalData.evaluationResults;
+  const totalQuestions = evaluationResults.length;
+  const correctAnswers = evaluationResults.filter(q => q.isCorrect).length;
+  const obtainedMarks = finalData.totalScore;
+  const totalMarks = finalData.totalPossible;
+  const percentage = ((obtainedMarks / totalMarks) * 100).toFixed(2);
+  const timestamp = new Date().toLocaleString();
+
+  // Convert evaluationResults to table format
+  const questionDetails = evaluationResults.map((item, index) => ({
+    id: index + 1,
+    marksObtained: item.marks,
+    totalMarks: item.totalMarks,
+    status: item.isCorrect ? 'Correct' : item.marks > 0 ? 'Partial' : 'Incorrect',
+  }));
+  
 
   const handleDownload = () => {
     // Mock download functionality
@@ -34,23 +30,23 @@ const SaveResultsScreen = ({route}) => {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.header}>Evaluation Results</Text>
-      <Text style={styles.subHeader}>Saved on: {mockResults.timestamp}</Text>
+      <Text style={styles.subHeader}>Saved on: {timestamp}</Text>
 
       {/* Summary Card */}
       <View style={styles.summaryCard}>
         <Text style={styles.summaryTitle}>Overall Performance</Text>
         <View style={styles.summaryGrid}>
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryValue}>{mockResults.correctAnswers}/{mockResults.totalQuestions}</Text>
-            <Text style={styles.summaryLabel}>Correct Answers</Text>
+          <Text style={styles.summaryValue}>{correctAnswers}/{totalQuestions}</Text>
+          <Text style={styles.summaryLabel}>Correct Answers</Text>
           </View>
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryValue}>{mockResults.obtainedMarks}/{mockResults.totalMarks}</Text>
-            <Text style={styles.summaryLabel}>Marks Obtained</Text>
+          <Text style={styles.summaryValue}>{obtainedMarks}/{totalMarks}</Text>
+          <Text style={styles.summaryLabel}>Marks Obtained</Text>
           </View>
           <View style={styles.summaryItem}>
-            <Text style={styles.summaryValue}>{mockResults.percentage}%</Text>
-            <Text style={styles.summaryLabel}>Percentage</Text>
+          <Text style={styles.summaryValue}>{percentage}%</Text>
+          <Text style={styles.summaryLabel}>Percentage</Text>
           </View>
         </View>
       </View>
@@ -64,7 +60,7 @@ const SaveResultsScreen = ({route}) => {
           <Text style={[styles.tableCell, styles.headerCell, { flex: 2 }]}>Marks</Text>
         </View>
 
-        {mockResults.questionDetails.map((item) => (
+        {questionDetails.map((item) => (
           <View key={item.id} style={styles.tableRow}>
             <Text style={[styles.tableCell, { flex: 1 }]}>{item.id}</Text>
             <Text style={[
