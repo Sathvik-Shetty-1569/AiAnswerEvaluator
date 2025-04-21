@@ -103,8 +103,8 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
         (sum, result) => sum + result.marks, 
         0
       );
-      const totalPossible = evaluationResults.reduce(
-        (sum, result) => sum + result.totalMarks, 
+      const totalPossible = modelData.data.reduce(
+  (sum, item) => sum + parseInt(item.mark || 0), 
         0
       );
   
