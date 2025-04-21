@@ -25,10 +25,11 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
 
   
       if (ModelSnap.exists()) {
-        const data = ModelSnap.data();
+        const data = ModelSnap.data()
+        console.log('Type of modelData:', Array.isArray(data) ? 'Array' : typeof data);
         console.log('Document data:', JSON.stringify(data, null, 2));
         console.log('Full ModelSnap:', ModelSnap);
-        console.log('ModelSnap data:', ModelSnap.data());
+        console.log('ModelSnap data:', data);
         console.log("AnswerSnap data:", results);
         setModelData(ModelSnap.data());
       } else {
@@ -56,6 +57,84 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
       Alert.alert('Error', 'Please enter student name');
       return;
     }
+    if (!modelData) {
+      Alert.alert('Error', 'Model data not loaded yet');
+      return;
+    }
+    if (!results || !results[0]?.qa_dict) {
+      Alert.alert('Error', 'Student answers are missing or invalid');
+      return;
+    }
+    setLoading(true);
+    try {
+      // Create an array to store evaluation results
+      const evaluationResults = [];
+      const qaDict = results[0].qa_dict;
+
+  
+        // Compare each question in the student's answers with the model data
+        Object.entries(qaDict).forEach(([questionKey, studentAnswer]) => {
+          
+          const modelQuestion = modelData.data.find(
+            (item) => item.question.trim() === questionKey.trim()
+          );
+          
+  
+          if (modelQuestion) {
+            // Perform comparison - this is a simple exact match comparison
+            // You might want to implement more sophisticated text comparison
+            const isCorrect = studentAnswer.trim() === modelQuestion.answer.trim();
+            
+            evaluationResults.push({
+              question: questionKey,
+              studentAnswer,
+              correctAnswer: modelQuestion.answer,
+              isCorrect,
+              marks: isCorrect ? parseInt(modelQuestion.mark) : 0,
+              totalMarks: parseInt(modelQuestion.mark)
+            });
+          } else {
+            console.warn(`Question ${questionKey} not found in model data`);
+          }
+        });
+  
+      // Calculate total score
+      const totalScore = evaluationResults.reduce(
+        (sum, result) => sum + result.marks, 
+        0
+      );
+      const totalPossible = evaluationResults.reduce(
+        (sum, result) => sum + result.totalMarks, 
+        0
+      );
+  
+      console.log('Evaluation results:', evaluationResults);
+      console.log(`Score: ${totalScore}/${totalPossible}`);
+  
+      // Show results to user
+      Alert.alert(
+        'Evaluation Complete',
+        `You scored ${totalScore} out of ${totalPossible}`,
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.navigate('SaveResultsScreen', { 
+              evaluationResults,
+              totalScore,
+              totalPossible,
+              studentName
+            })
+          }
+        ]
+      );
+  
+    } catch (error) {
+      console.error('Error evaluating answers:', error);
+      Alert.alert('Error', 'Failed to evaluate answers');
+    } finally {
+      setLoading(false);
+    }
+  
     
   };
 
