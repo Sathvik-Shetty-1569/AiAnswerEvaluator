@@ -1,86 +1,147 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
-const SaveResultsScreen = ({route}) => {
+const SaveResultsScreen = ({ route }) => {
   const { finalData } = route.params;
-  console.log("Final Results:", finalData);
+  const {
+    evaluationResults = [],
+    totalScore: obtainedMarks = 0,
+    totalPossible: totalMarks = 1,
+    studentName = 'Student'
+  } = finalData;
 
-  const evaluationResults = finalData.evaluationResults;
+  // Calculate metrics
   const totalQuestions = evaluationResults.length;
   const correctAnswers = evaluationResults.filter(q => q.isCorrect).length;
-  const obtainedMarks = finalData.totalScore;
-  const totalMarks = finalData.totalPossible;
-  const percentage = ((obtainedMarks / totalMarks) * 100).toFixed(2);
+  const percentage = ((obtainedMarks / totalMarks) * 100).toFixed(1);
   const timestamp = new Date().toLocaleString();
+  const performanceColor = percentage >= 70 ? '#4CAF50' : percentage >= 40 ? '#FFC107' : '#F44336';
 
-  // Convert evaluationResults to table format
+  // Enhanced question details with icons
   const questionDetails = evaluationResults.map((item, index) => ({
     id: index + 1,
+    question: item.question || `Question ${index + 1}`,
     marksObtained: item.marks,
     totalMarks: item.totalMarks,
     status: item.isCorrect ? 'Correct' : item.marks > 0 ? 'Partial' : 'Incorrect',
+    statusColor: item.isCorrect ? '#4CAF50' : item.marks > 0 ? '#FFC107' : '#F44336',
+    icon: item.isCorrect ? 'check-circle' : item.marks > 0 ? 'remove-circle' : 'cancel'
   }));
-  
 
   const handleDownload = () => {
     // Mock download functionality
-    alert('Download functionality would save the evaluated images here');
+    Alert.alert(
+      'Download',
+      'Your evaluated answer sheets will be downloaded',
+      [{ text: 'OK' }]
+    );
+  };
+
+  const handleShare = () => {
+    // Mock share functionality
+    Alert.alert(
+      'Share Results',
+      'Results sharing functionality would be implemented here',
+      [{ text: 'OK' }]
+    );
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.header}>Evaluation Results</Text>
-      <Text style={styles.subHeader}>Saved on: {timestamp}</Text>
-
-      {/* Summary Card */}
-      <View style={styles.summaryCard}>
-        <Text style={styles.summaryTitle}>Overall Performance</Text>
-        <View style={styles.summaryGrid}>
-          <View style={styles.summaryItem}>
-          <Text style={styles.summaryValue}>{correctAnswers}/{totalQuestions}</Text>
-          <Text style={styles.summaryLabel}>Correct Answers</Text>
-          </View>
-          <View style={styles.summaryItem}>
-          <Text style={styles.summaryValue}>{obtainedMarks}/{totalMarks}</Text>
-          <Text style={styles.summaryLabel}>Marks Obtained</Text>
-          </View>
-          <View style={styles.summaryItem}>
-          <Text style={styles.summaryValue}>{percentage}%</Text>
-          <Text style={styles.summaryLabel}>Percentage</Text>
-          </View>
+      {/* Header Section */}
+      <View style={styles.headerContainer}>
+        <View style={styles.avatarPlaceholder}>
+          <Icon name="account-circle" size={60} color="#3498db" />
+        </View>
+        <View style={styles.headerTextContainer}>
+          <Text style={styles.studentName}>{studentName}</Text>
+          <Text style={styles.timestamp}>Evaluated on: {timestamp}</Text>
         </View>
       </View>
 
-      {/* Detailed Results Table */}
-      <View style={styles.resultsTable}>
-        <Text style={styles.tableHeader}>Question-wise Breakdown</Text>
-        <View style={styles.tableRow}>
-          <Text style={[styles.tableCell, styles.headerCell, { flex: 1 }]}>Q.No</Text>
-          <Text style={[styles.tableCell, styles.headerCell, { flex: 2 }]}>Status</Text>
-          <Text style={[styles.tableCell, styles.headerCell, { flex: 2 }]}>Marks</Text>
+      {/* Performance Overview */}
+<View style={styles.card}>
+      <View style={styles.performanceContainer}>
+        <Text style={styles.performanceText}>Overall Performance</Text>
+        <View style={[styles.performanceCircle, { borderColor: performanceColor }]}>
+          <Text style={[styles.performancePercentage, { color: performanceColor }]}>
+            {percentage}%
+          </Text>
         </View>
+        <Text style={styles.performanceLabel}>Score</Text>
+      </View>
 
+      {/* Quick Stats */}
+      <View style={styles.statsContainer}>
+        <View style={styles.statItem}>
+          <Icon name="check" size={24} color="#4CAF50" />
+          <Text style={styles.statValue}>{correctAnswers}</Text>
+          <Text style={styles.statLabel}>Correct</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Icon name="close" size={24} color="#F44336" />
+          <Text style={styles.statValue}>{totalQuestions - correctAnswers}</Text>
+          <Text style={styles.statLabel}>Incorrect</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Icon name="star" size={24} color="#FFC107" />
+          <Text style={styles.statValue}>{obtainedMarks}/{totalMarks}</Text>
+          <Text style={styles.statLabel}>Marks</Text>
+        </View>
+      </View>
+      </View>
+
+      {/* Detailed Results */}
+      <Text style={styles.sectionTitle}>Question Details</Text>
+      <View style={styles.resultsTable}>
         {questionDetails.map((item) => (
-          <View key={item.id} style={styles.tableRow}>
-            <Text style={[styles.tableCell, { flex: 1 }]}>{item.id}</Text>
-            <Text style={[
-              styles.tableCell, 
-              { flex: 2, color: item.status === 'Correct' ? '#4CAF50' : item.status === 'Partial' ? '#FFC107' : '#F44336' }
-            ]}>
-              {item.status}
+          <View key={item.id} style={styles.questionCard}>
+            <View style={styles.questionHeader}>
+              <Text style={styles.questionNumber}>Q.{item.id}</Text>
+              <View style={styles.questionStatus}>
+                <Icon name={item.icon} size={20} color={item.statusColor} />
+                <Text style={[styles.statusText, { color: item.statusColor }]}>
+                  {item.status}
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.questionText} numberOfLines={2} ellipsizeMode="tail">
+              {item.question}
             </Text>
-            <Text style={[styles.tableCell, { flex: 2 }]}>{item.marksObtained}/{item.totalMarks}</Text>
+            <View style={styles.marksContainer}>
+              <Text style={styles.marksText}>
+                Marks: {item.marksObtained}/{item.totalMarks}
+              </Text>
+              <View style={styles.progressBar}>
+                <View style={[
+                  styles.progressFill,
+                  { 
+                    width: `${(item.marksObtained / item.totalMarks) * 100}%`,
+                    backgroundColor: item.statusColor
+                  }
+                ]} />
+              </View>
+            </View>
           </View>
         ))}
       </View>
 
-      {/* Download Section */}
-      <View style={styles.downloadSection}>
-        <Text style={styles.downloadText}>
-          Tap the button below to download your evaluated answer sheets
-        </Text>
-        <TouchableOpacity style={styles.downloadButton} onPress={handleDownload}>
-          <Text style={styles.downloadButtonText}>Download Evaluated Sheets</Text>
+      {/* Action Buttons */}
+      <View style={styles.actionButtons}>
+        <TouchableOpacity 
+          style={[styles.actionButton, styles.downloadButton]}
+          onPress={handleDownload}
+        >
+          <Icon name="cloud-download" size={20} color="#fff" />
+          <Text style={styles.buttonText}>Download</Text>
+        </TouchableOpacity>
+        <TouchableOpacity 
+          style={[styles.actionButton, styles.shareButton]}
+          onPress={handleShare}
+        >
+          <Icon name="share" size={20} color="#fff" />
+          <Text style={styles.buttonText}>Share</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -91,111 +152,178 @@ const styles = StyleSheet.create({
   container: {
     padding: 20,
     paddingBottom: 40,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#f8f9fa',
   },
-  header: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 5,
-    color: '#333',
-    textAlign: 'center',
-  },
-  subHeader: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  summaryCard: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  summaryTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 15,
-    color: '#444',
-    textAlign: 'center',
-  },
-  summaryGrid: {
+  headerContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  summaryItem: {
     alignItems: 'center',
+    marginBottom: 20,
+  },
+  avatarPlaceholder: {
+    marginRight: 15,
+  },
+  headerTextContainer: {
     flex: 1,
   },
-  summaryValue: {
+  studentName: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#2c3e50',
+  },
+  timestamp: {
+    fontSize: 14,
+    color: '#7f8c8d',
+    marginTop: 4,
+  },
+  performanceContainer: {
+    alignItems: 'center',
+    marginVertical: 10,
+  },
+  performanceText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#34495e',
+    marginBottom: 10,
+  },
+  performanceCircle: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  performancePercentage: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  performanceLabel: {
+    fontSize: 16,
+    color: '#7f8c8d',
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginVertical: 10,
+    paddingHorizontal: 20,
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statValue: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#2196F3',
-    marginBottom: 5,
+    color: '#2c3e50',
+    marginVertical: 5,
   },
-  summaryLabel: {
+  statLabel: {
     fontSize: 14,
-    color: '#666',
+    color: '#7f8c8d',
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#34495e',
+    marginVertical: 15,
+    paddingLeft: 10,
   },
   resultsTable: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
-    padding: 15,
     marginBottom: 20,
+  },
+  card:{
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 7,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+
+  }, 
+  questionCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 3,
   },
-  tableHeader: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 15,
-    color: '#444',
-  },
-  tableRow: {
+  questionHeader: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-    paddingVertical: 10,
+    justifyContent: 'space-between',
+    marginBottom: 8,
   },
-  tableCell: {
-    fontSize: 14,
-    color: '#333',
-  },
-  headerCell: {
+  questionNumber: {
+    fontSize: 16,
     fontWeight: 'bold',
-    color: '#555',
+    color: '#2c3e50',
   },
-  downloadSection: {
+  questionStatus: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 10,
   },
-  downloadText: {
+  statusText: {
     fontSize: 14,
-    color: '#666',
-    marginBottom: 15,
-    textAlign: 'center',
+    fontWeight: '500',
+    marginLeft: 5,
+  },
+  questionText: {
+    fontSize: 14,
+    color: '#34495e',
+    marginBottom: 12,
+  },
+  marksContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  marksText: {
+    fontSize: 14,
+    color: '#7f8c8d',
+  },
+  progressBar: {
+    flex: 1,
+    height: 6,
+    backgroundColor: '#ecf0f1',
+    borderRadius: 3,
+    marginLeft: 10,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 3,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 20,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    width: '48%',
   },
   downloadButton: {
-    backgroundColor: '#4CAF50',
-    paddingVertical: 12,
-    paddingHorizontal: 25,
-    borderRadius: 25,
-    elevation: 3,
-    minWidth: 200,
-    alignItems: 'center'
+    backgroundColor: '#3498db',
   },
-  downloadButtonText: {
+  shareButton: {
+    backgroundColor: '#9b59b6',
+  },
+  buttonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+    marginLeft: 8,
   },
 });
 
