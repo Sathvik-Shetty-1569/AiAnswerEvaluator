@@ -1,9 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Alert, Platform } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import RNFS from 'react-native-fs';
+import FileViewer from 'react-native-file-viewer';
+
 
 const SaveResultsScreen = ({ route }) => {
-  const { finalData } = route.params;
+  const { finalData, croppedPairs } = route.params;
   const {
     evaluationResults = [],
     totalScore: obtainedMarks = 0,
@@ -26,16 +30,118 @@ const SaveResultsScreen = ({ route }) => {
     totalMarks: item.totalMarks,
     status: item.isCorrect ? 'Correct' : item.marks > 0 ? 'Partial' : 'Incorrect',
     statusColor: item.isCorrect ? '#4CAF50' : item.marks > 0 ? '#FFC107' : '#F44336',
-    icon: item.isCorrect ? 'check-circle' : item.marks > 0 ? 'remove-circle' : 'cancel'
+    icon: item.isCorrect ? 'check-circle' : item.marks > 0 ? 'remove-circle' : 'cancel',
+    image: croppedPairs?.[index] || null,
+    explanation: item.explanation || 'AI could not generate an explanation for this answer.' // fallback
+
   }));
 
-  const handleDownload = () => {
-    // Mock download functionality
-    Alert.alert(
-      'Download',
-      'Your evaluated answer sheets will be downloaded',
-      [{ text: 'OK' }]
-    );
+  const generatePDF = async () => {
+    try {
+      // Create HTML content
+      let htmlContent = `
+        <html>
+          <head>
+            <style>
+              body { font-family: Arial; padding: 20px; }
+              .header { text-align: center; margin-bottom: 30px; }
+              .student-name { font-size: 24px; font-weight: bold; }
+              .timestamp { color: #666; margin-bottom: 20px; }
+              .score { font-size: 18px; color: ${performanceColor}; margin-bottom: 30px; }
+              .question { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+              .question-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+              .question-status { color: ${performanceColor}; margin-bottom: 10px; }
+              .question-marks { margin-bottom: 10px; }
+              .question-image { max-width: 100%; margin-top: 15px; }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <div class="student-name">${studentName}'s Evaluation Report</div>
+              <div class="timestamp">Evaluated on: ${timestamp}</div>
+              <div class="score">Total Score: ${obtainedMarks}/${totalMarks} (${percentage}%)</div>
+            </div>
+      `;
+  
+      // Add each question to HTML
+      for (const item of questionDetails) {
+        let imageTag = '';
+        
+        if (item.image && item.image.startsWith('data:image')) {
+        
+            imageTag = `<img class="question-image" src="${item.image}" />`;
+         
+        }
+        else if (item.image && item.image.length < 300 && await RNFS.exists(item.image)) {
+          // Optional fallback if you also support file paths
+          const imageBase64 = await RNFS.readFile(item.image, 'base64');
+          imageTag = `<img class="question-image" src="data:image/png;base64,${imageBase64}" />`;
+        } else {
+          console.warn(`Unsupported image format or not found: ${item.image}`);
+        }
+  
+        htmlContent += `
+          <div class="question">
+            <div class="question-title">Question ${item.id}: ${item.question}</div>
+            <div class="question-status" style="color: ${item.statusColor}">Status: ${item.status}</div>
+            <div class="question-marks">Marks: ${item.marksObtained}/${item.totalMarks}</div>
+            ${imageTag}
+            ${item.explanation ? `<div class="question-explanation"><strong>AI Explanation:</strong> ${item.explanation}</div>` : ''}
+          </div>
+        `;
+      };
+  
+      htmlContent += `</body></html>`;
+  
+      // Generate PDF
+      const options = {
+        html: htmlContent,
+        fileName: `${studentName.replace(/\s+/g, '_')}_Evaluation_${Date.now()}.pdf`,
+        directory: Platform.OS === 'android' ? RNFS.DownloadDirectoryPath : RNFS.DocumentDirectoryPath,
+      };
+  
+      const pdf = await RNHTMLtoPDF.convert(options);
+      return pdf.filePath;
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      throw error;
+    }
+  };
+
+  const handleDownload = async () => {
+    try {
+      Alert.alert('Generating PDF', 'Please wait while we prepare your report...');
+      console.log('Cropped image paths:', croppedPairs);
+
+      const pdfPath = await generatePDF();
+      
+      Alert.alert(
+        'PDF Ready',
+        'Your evaluation report has been generated successfully.',
+        [
+          {
+            text: 'Open PDF',
+            onPress: () => {
+              FileViewer.open(pdfPath)
+              .then(() => console.log('PDF opened successfully'))
+              .catch(error => {
+                console.error('Error opening PDF:', error);
+                Alert.alert('Error', 'Could not open PDF file. You can find it in your documents folder.', [{ text: 'OK' }]);
+              });
+            },
+          },
+          {
+            text: 'OK',
+          },
+        ]
+      );
+    } catch (error) {
+      Alert.alert(
+        'Error',
+        'Failed to generate PDF. Please try again.',
+        [{ text: 'OK' }]
+      );
+    }
   };
 
   const handleShare = () => {

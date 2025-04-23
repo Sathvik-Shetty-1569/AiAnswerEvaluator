@@ -40,7 +40,7 @@ export default function App() {
         <Stack.Screen
           name="SaveResultsScreen"
           component={SaveResultsScreen}
-          options={{ title: 'Result Display' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="SavedModelScreen"
