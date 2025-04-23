@@ -2039,6 +2039,11 @@
     prompts "^2.4.2"
     semver "^7.5.2"
 
+"@react-native-documents/picker@^10.1.2":
+  version "10.1.2"
+  resolved "https://registry.npmjs.org/@react-native-documents/picker/-/picker-10.1.2.tgz"
+  integrity sha512-JzbFmFp0SmG0FEKt4Q62trewHMFpas2zAX0n5EANwrU9kondnzAEF7/xxz2EA2tfZNwnkHelqG8A7iedGleMRw==
+
 "@react-native-firebase/app@^21.14.0", "@react-native-firebase/app@21.14.0":
   version "21.14.0"
   resolved "https://registry.npmjs.org/@react-native-firebase/app/-/app-21.14.0.tgz"

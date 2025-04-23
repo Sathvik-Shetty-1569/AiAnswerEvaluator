@@ -10,7 +10,7 @@ import ModelDetailsScreen from './src/ModelDetailsScreen.jsx';
 import SubmitAnswerScreen from './src/SubmitAnswerScreen.jsx';
 import Answerpicker from './src/Answerpicker.jsx';
 import UploadAnswerServer from './src/UploadAnswerServer.jsx';
-
+import ModeofFile from './src/ModeofFile.jsx';
 
 // Create a stack navigator
 const Stack = createNativeStackNavigator();
@@ -47,7 +47,11 @@ export default function App() {
           component={SavedModelsScreen}
           options={{ title: 'Saved Models' }}
         />
-
+        <Stack.Screen
+          name="ModeofFile"
+          component={ModeofFile}
+          options={{ title: 'Pick your file' }}
+        />
         <Stack.Screen name="ModelDetailsScreen"
          component={ModelDetailsScreen} />
 

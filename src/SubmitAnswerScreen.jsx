@@ -5,7 +5,7 @@ import { db } from '../firebaseConfig';
 import { getDoc, doc } from 'firebase/firestore';
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const genAI = new GoogleGenerativeAI('AIzaSyBSBd7-8aW0-ntXah9T8p3Vc93X6uF98ag'); // Replace with your actual API key
+const genAI = new GoogleGenerativeAI('AIzaSyBEDBMjYakFIlK6iWDTlkYadJgU5O_V0-w'); // Replace with your actual API key
 
 
 const SubmitAnswerScreen = ({ route, navigation }) => {
@@ -59,7 +59,7 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
 
   const compareAnswersWithAI = async (studentAnswer, modelAnswer ,maxMark) => {
     try {
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
       
       const prompt = ` You're an exam evaluator. Compare the following student's answer with the model answer and give a mark out of ${maxMark}.
 
@@ -169,13 +169,25 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
     try {
       // Create an array to store evaluation results
       const evaluationResults = [];
-      const qaDict = results[0].qa_dict;
+      let allCroppedPairs = [];
+      
 
       const totalPossible = modelData.data.reduce(
         (sum, item) => sum + parseInt(item.mark || 0), 
               0
             );
-
+            for (const result of results) {
+              if (!result?.qa_dict) {
+                console.warn('Result missing qa_dict:', result);
+                continue;
+              }
+      
+              // Collect all cropped pairs from all results
+              if (result.cropped_pairs) {
+                allCroppedPairs = [...allCroppedPairs, ...result.cropped_pairs];
+              }
+      
+              const qaDict = result.qa_dict;
         // Compare each question in the student's answers with the model data
         for (const [studentQuestionKey, studentAnswer] of Object.entries(qaDict)) {
           try {
@@ -224,7 +236,7 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
             // Continue with next question even if one fails
             continue;
           }}
-          
+        }
   
       // Calculate total score
       const totalScore = evaluationResults.reduce(
@@ -249,7 +261,7 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
         [
           {
             text: 'OK',
-      onPress: () => navigation.navigate('SaveResultsScreen', { finalData,croppedPairs: results[0]?.cropped_pairs || [] })
+      onPress: () => navigation.navigate('SaveResultsScreen', { finalData,croppedPairs: allCroppedPairs})
           }
         ]
       );
