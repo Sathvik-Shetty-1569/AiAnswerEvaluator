@@ -4,6 +4,11 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import RNFS from 'react-native-fs';
 import FileViewer from 'react-native-file-viewer';
+import Share from 'react-native-share';
+import ViewShot from "react-native-view-shot";
+import { captureRef } from "react-native-view-shot";
+import { useRef } from "react";
+
 
 
 const SaveResultsScreen = ({ route }) => {
@@ -14,6 +19,7 @@ const SaveResultsScreen = ({ route }) => {
     totalPossible: totalMarks = 1,
     studentName = 'Student'
   } = finalData;
+  const viewShotRef = useRef();
 
   // Calculate metrics
   const totalQuestions = evaluationResults.length;
@@ -144,17 +150,28 @@ const SaveResultsScreen = ({ route }) => {
     }
   };
 
-  const handleShare = () => {
-    // Mock share functionality
-    Alert.alert(
-      'Share Results',
-      'Results sharing functionality would be implemented here',
-      [{ text: 'OK' }]
-    );
+  const handleShareScreenshot = async () => {
+    try {
+      const uri = await captureRef(viewShotRef, {
+        format: 'jpg',
+        quality: 0.9,
+      });
+  
+      await Share.open({
+        url: uri,
+        type: 'image/jpeg',
+        failOnCancel: false
+      });
+    } catch (error) {
+      console.error("Error sharing screenshot:", error);
+      Alert.alert("Error", "Something went wrong while sharing the screenshot.");
+    }
   };
+  
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+       <ViewShot ref={viewShotRef} options={{ format: 'jpg', quality: 0.9 }}>
       {/* Header Section */}
       <View style={styles.headerContainer}>
         <View style={styles.avatarPlaceholder}>
@@ -232,6 +249,7 @@ const SaveResultsScreen = ({ route }) => {
           </View>
         ))}
       </View>
+      </ViewShot>
 
       {/* Action Buttons */}
       <View style={styles.actionButtons}>
@@ -244,7 +262,7 @@ const SaveResultsScreen = ({ route }) => {
         </TouchableOpacity>
         <TouchableOpacity 
           style={[styles.actionButton, styles.shareButton]}
-          onPress={handleShare}
+          onPress={handleShareScreenshot}
         >
           <Icon name="share" size={20} color="#fff" />
           <Text style={styles.buttonText}>Share</Text>
