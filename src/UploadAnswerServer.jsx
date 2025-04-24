@@ -63,7 +63,7 @@ const UploadAnswerServer = ({ route, navigation }) => {
       // Only include images with base64 data
       const uploadableImages = images.filter(img => img.base64);
 
-      const response = await axios.post('http://192.168.1.205:5000/upload', {
+      const response = await axios.post(`${FLASK_SERVER}/upload`, {
         images: uploadableImages.map(img => `data:${img.type};base64,${img.base64}`)
       });
 

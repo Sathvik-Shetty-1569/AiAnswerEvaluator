@@ -5,7 +5,7 @@ import { db } from '../firebaseConfig';
 import { getDoc, doc } from 'firebase/firestore';
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const genAI = new GoogleGenerativeAI('AIzaSyBEDBMjYakFIlK6iWDTlkYadJgU5O_V0-w'); // Replace with your actual API key
+const genAI = new GoogleGenerativeAI('AIzaSyDPqWClK0eFXlTF-C8F4T-kxpk42dOI1sg'); // Replace with your actual API key
 
 
 const SubmitAnswerScreen = ({ route, navigation }) => {
@@ -59,7 +59,7 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
 
   const compareAnswersWithAI = async (studentAnswer, modelAnswer ,maxMark) => {
     try {
-      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       
       const prompt = ` You're an exam evaluator. Compare the following student's answer with the model answer and give a mark out of ${maxMark}.
 
@@ -255,16 +255,8 @@ const SubmitAnswerScreen = ({ route, navigation }) => {
         studentName,
       };
       // Show results to user
-      Alert.alert(
-        'Evaluation Complete',
-        `You scored ${totalScore} out of ${totalPossible}`,
-        [
-          {
-            text: 'OK',
-      onPress: () => navigation.navigate('SaveResultsScreen', { finalData,croppedPairs: allCroppedPairs})
-          }
-        ]
-      );
+      
+      navigation.navigate('SaveResultsScreen', { finalData,croppedPairs: allCroppedPairs})
   
     } catch (error) {
       console.error('Error evaluating answers:', error);
