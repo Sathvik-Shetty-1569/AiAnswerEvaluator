@@ -22,7 +22,7 @@ use_reloader = False
 model_OCR = genai.GenerativeModel("gemini-1.5-flash")
 
 # Load model once at startup
-model = YOLO("./FlaskServer/BackendServer/best.pt")
+model = YOLO("./BackendServer/best.pt")
 model.to("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Model loaded on {model.device} device")
 
