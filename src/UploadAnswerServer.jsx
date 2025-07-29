@@ -3,6 +3,8 @@ import { FlatList, Image, StyleSheet, Dimensions, View, TouchableOpacity, Text, 
 import { launchImageLibrary } from 'react-native-image-picker';
 import axios from 'axios';
 
+const FLASK_SERVER = "http://192.168.0.105:5000";
+
 const UploadAnswerServer = ({ route, navigation }) => {
   const { modelId } = route.params;
 

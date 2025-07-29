@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { FlatList, Image, StyleSheet, Dimensions, View, TouchableOpacity, Text, ActivityIndicator, Alert } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import axios from 'axios';
-import { FLASK_SERVER } from '@env';
+const FLASK_SERVER = "http://192.168.0.105:5000";
+
 
 
 const GalleryScreen = ({ route, navigation }) => {
