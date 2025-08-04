@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { FlatList, Image, StyleSheet, Dimensions, View, TouchableOpacity, Text, ActivityIndicator, Alert } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import axios from 'axios';
-const FLASK_SERVER = "http://192.168.0.105:5000";
+import { FLASK_SERVER_URL } from '@env';
 
 
 
@@ -64,7 +64,7 @@ const GalleryScreen = ({ route, navigation }) => {
       // Only include images with base64 data
       const uploadableImages = images.filter(img => img.base64);
 
-const response = await axios.post(`${FLASK_SERVER}/upload`, {
+      const response = await axios.post(`${FLASK_SERVER_URL}/upload`, {
         images: uploadableImages.map(img => `data:${img.type};base64,${img.base64}`)
       });
 
