@@ -28,19 +28,39 @@ AI Answer Evaluator is a semi-automated system for evaluating handwritten or sca
 | OCR              | Google Vision                   |
 | Storage          | Firebase (Firestore & Storage)  |
 
+
+
+## 📸 Screenshots
+
+<div align="center">
+
+| Starting Page | Input Marks for Model | Select Saved Reference |
+|:-------------:|:---------------------:|:-----------------------:|
+| <img src="screenshots/2.jpg" width="90%"> | <img src="screenshots/3.jpg" width="90%"> | <img src="screenshots/4.jpg" width="90%"> |
+
+| Enter Student Info | Evaluate Answers | Download PDF with AI Feedback |
+|:------------------:|:----------------:|:-----------------------------:|
+| <img src="screenshots/5.jpg" width="90%"> | <img src="screenshots/1.jpg" width="90%"> | <img src="screenshots/6.jpg" width="100%"> |
+
+</div>
+
+<details>
+  <summary><b>📋 Screenshot Descriptions</b></summary>
+
+- **Starting Page**: Home screen for launching the evaluation workflow  
+- **Input Marks for Model**: Assign marks manually to each detected model Q-A pair  
+- **Select Saved Reference**: Choose a previously saved reference model for evaluation  
+- **Enter Student Info**: Fill student details before starting evaluation  
+- **Evaluate Answers**: System runs detection, matching, and scoring  
+- **Download PDF with AI Feedback**: Final result with feedback is saved as a downloadable PDF  
+
+</details>
+
+
+
 ## 📊 Dataset
 
 - Annotated and exported via **[Roboflow](https://roboflow.com/)**
 - Dataset contains 3 classes: `Question`, `Answer`, `Pair`
 - Format: Pascal VOC XML
 - 📂 [View and Download Dataset on Roboflow](https://app.roboflow.com/student-kaeco/question-answer-pair)
-
-## 📸 Screenshots
-
-| Reference Model Setup | Detected Regions | Cropped Q-A Pair |
-|------------------------|------------------|------------------|
-| ![](screenshots/1.jpg) | ![](screenshots/2.jpg) | ![](screenshots/3.jpg) |
-
-| Marks Input | Student Answer Detection | Evaluation Results |
-|-------------|---------------------------|--------------------|
-| ![](screenshots/4.jpg) | ![](screenshots/5.jpg) | ![](screenshots/6.jpg) |
