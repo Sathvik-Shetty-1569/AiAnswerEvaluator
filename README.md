@@ -68,7 +68,7 @@ AI Answer Evaluator is a semi-automated system for evaluating handwritten or sca
   
 ## 📦 Downloads
 
-- 📱 **[Download Android APK](https://drive.google.com/your-apk-link)**  
+- 📱 **[Download Android APK]([https://drive.google.com/your-apk-link](https://huggingface.co/datasets/Vignesh0401/AI-Answer-Evaluator/blob/main/app-release.apk))**  
   Try the AI Answer Evaluator Android app.
 
 
