@@ -65,7 +65,6 @@ AI Answer Evaluator is a semi-automated system for evaluating handwritten or sca
 - Format: Pascal VOC XML
 - 📂 [View and Download Dataset on Roboflow](https://app.roboflow.com/student-kaeco/question-answer-pair)
 - 🤗 **[View Answer-Evaluator-Model on Hugging Face](https://huggingface.co/your-username/your-model)**  
-  Trained on annotated dataset for `Question`, `Answer`, `Pair` detection.
   
 ## 📦 Downloads
 
