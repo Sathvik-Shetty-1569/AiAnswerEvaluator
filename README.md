@@ -56,7 +56,7 @@ AI Answer Evaluator is a semi-automated system for evaluating handwritten or sca
 
 </details>
 
-
+---
 
 ## 📊 Dataset
 
@@ -64,7 +64,26 @@ AI Answer Evaluator is a semi-automated system for evaluating handwritten or sca
 - Dataset contains 3 classes: `Question`, `Answer`, `Pair`
 - Format: Pascal VOC XML
 - 📂 **[View and Download Dataset on Roboflow](https://app.roboflow.com/student-kaeco/question-answer-pair)**
-- 🤗 **[View Answer-Evaluator-Model on Hugging Face](https://huggingface.co/Sathvik19/Answer-Evaluator-Model/tree/main)**  
+
+---
+
+## 🧠 Models
+
+- 🤗 **[Answer-Evaluator-Model on Hugging Face](https://huggingface.co/Sathvik19/Answer-Evaluator-Model/tree/main)**  
+  Trained to detect `Question`, `Answer`, and `Pair` regions from scanned images using object detection.
+
+- 🤗 **[Questions-Answers-Detection on Hugging Face](https://huggingface.co/Sathvik19/Questions-Answers-Detection/tree/main)**  
+  A secondary model trained on similar data for experimental use or performance comparison.
+
+---
+
+## 🛠️ Features
+
+- Object Detection (YOLOv8)
+- Text Extraction (OCR)
+- Semantic Matching with Model Answers
+- Score Evaluation Logic
+- Flask API Server
   
 ## 📦 Downloads
 
