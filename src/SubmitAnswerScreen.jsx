@@ -5,7 +5,7 @@ import { db } from '../firebaseConfig';
 import { getDoc, doc } from 'firebase/firestore';
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const genAI = new GoogleGenerativeAI('AIzaSyDPqWClK0eFXlTF-C8F4T-kxpk42dOI1sg'); // Replace with your actual API key
+const genAI = new GoogleGenerativeAI('API_KEY');
 
 
 const SubmitAnswerScreen = ({ route, navigation }) => {
